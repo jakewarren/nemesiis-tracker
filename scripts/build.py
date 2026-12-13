@@ -288,8 +288,8 @@ def build(root: Path) -> list[str]:
 
 
 def _raw_values(rows, bulk) -> set[str]:
-    vals = {r["indicator"] for r in rows if r["type"] in NETWORK_TYPES and r["safe_to_block"] != "no"}
-    return vals | {r["indicator"] for r in bulk if r["type"] in NETWORK_TYPES}
+    unsafe = {r["indicator"] for r in rows if r["safe_to_block"] == "no"}
+    return {r["indicator"] for r in [*rows, *bulk] if r["type"] in NETWORK_TYPES} - unsafe
 
 
 def _markdown_files(root: Path):
@@ -303,11 +303,12 @@ def _markdown_files(root: Path):
 
 def check_repo(root: Path) -> list[str]:
     rows, bulk, errors = _load(root)
+    if errors:  # the dependent checks assume well-formed rows
+        return errors
     pages = find_cluster_pages(root)
-    if not errors:
-        md = root / "indicators.md"
-        if not md.is_file() or md.read_text(encoding="utf-8") != _render(root, rows, bulk):
-            errors.append("indicators.md: out of date, run python3 scripts/build.py")
+    md = root / "indicators.md"
+    if not md.is_file() or md.read_text(encoding="utf-8") != _render(root, rows, bulk):
+        errors.append("indicators.md: out of date, run python3 scripts/build.py")
     for cid in sorted({r["cluster"] for r in rows if r.get("cluster")} - pages.keys()):
         errors.append(f"cluster {cid}: used in indicators.csv but has no page in clusters/")
     for cid, paths in sorted(pages.items()):

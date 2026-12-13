@@ -303,6 +303,21 @@ class TestRepo(unittest.TestCase):
         (root / "indicators.csv").unlink()
         self.assertTrue(any("indicators.csv" in e for e in build.check_repo(root)))
 
+    def test_malformed_csv_returns_errors_not_exceptions(self):
+        root = make_repo(self.d, [row()])
+        (root / "indicators.csv").write_text("indicator,type\n192.0.2.10,ipv4\n", encoding="utf-8")
+        self.assertTrue(build.check_repo(root))
+        with (root / "indicators.csv").open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([build.INDICATOR_HEADER, ["192.0.2.10", "ipv4"]])
+        self.assertTrue(build.check_repo(root))
+
+    def test_safe_to_block_no_applies_to_the_value(self):
+        root = make_repo(self.d, [row(type="domain", indicator="github.com", safe_to_block="no"),
+                                  row(type="domain", indicator="github.com", safe_to_block="yes", source_url="https://vendor-b.example/r")],
+                         bulk=[bulk_row(indicator="github.com", type="domain")],
+                         extra={"detections.md": "see github.com/org/rules\n"})
+        self.assertEqual(build.check_repo(root), [])
+
     def test_main_exit_codes(self):
         root = make_repo(self.d, [row()])
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
