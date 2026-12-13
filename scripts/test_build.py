@@ -1,4 +1,6 @@
+import contextlib
 import csv
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -220,6 +222,95 @@ class TestRender(unittest.TestCase):
         bulk = [bulk_row(indicator=f"198.51.100.{i}", source="Vendor X", source_url="https://x.example/list.csv") for i in range(3)]
         out = render([], bulk)
         self.assertTrue(any("Vendor X" in l and "| 3 |" in l for l in out.splitlines()))
+
+
+def make_repo(d, rows=(), bulk=(), readme_urls=None, pages=("clusters/C-01-test.md",), extra=None):
+    root = Path(d)
+    (root / "clusters").mkdir()
+    for p in pages:
+        (root / p).write_text("# C-01: Test\n", encoding="utf-8")
+    for name, header, data in (("indicators.csv", build.INDICATOR_HEADER, rows),
+                               ("indicators-bulk.csv", build.BULK_HEADER, bulk)):
+        with (root / name).open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=header)
+            w.writeheader()
+            w.writerows(data)
+    urls = readme_urls if readme_urls is not None else sorted({r["source_url"] for r in [*rows, *bulk]})
+    (root / "README.md").write_text("# T\n" + "\n".join(f"[src]({u})" for u in urls) + "\n", encoding="utf-8")
+    for rel, text in (extra or {}).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    assert build.build(root) == []
+    return root
+
+
+class TestRepo(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.d = self._tmp.name
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_clean_repo_passes(self):
+        self.assertEqual(build.check_repo(make_repo(self.d, [row()])), [])
+
+    def test_empty_repo_passes(self):
+        self.assertEqual(build.check_repo(make_repo(self.d)), [])
+
+    def test_stale_indicators_md(self):
+        root = make_repo(self.d, [row()])
+        (root / "indicators.md").write_text("edited by hand\n", encoding="utf-8")
+        self.assertTrue(any("indicators.md" in e and "out of date" in e for e in build.check_repo(root)))
+
+    def test_cluster_without_page(self):
+        root = make_repo(self.d, [row(cluster="C-02")])
+        self.assertTrue(any("C-02" in e for e in build.check_repo(root)))
+
+    def test_two_pages_for_one_cluster(self):
+        root = make_repo(self.d, [row()], pages=("clusters/C-01-a.md", "clusters/C-01-b.md"))
+        self.assertTrue(any("C-01" in e for e in build.check_repo(root)))
+
+    def test_source_url_missing_from_readme(self):
+        root = make_repo(self.d, [row()], readme_urls=[])
+        self.assertTrue(any(URL_A in e for e in build.check_repo(root)))
+
+    def test_raw_network_value_in_markdown(self):
+        root = make_repo(self.d, [row()], extra={"clusters/C-01-test.md": "Seen from 192.0.2.10.\n"})
+        self.assertTrue(any("192.0.2.10" in e and "C-01-test.md" in e for e in build.check_repo(root)))
+
+    def test_raw_check_skips_shared_infrastructure(self):
+        root = make_repo(self.d, [row(type="domain", indicator="github.com", safe_to_block="no")],
+                         extra={"detections.md": "[github.com/org/rules](https://github.com/org/rules)\n"})
+        self.assertEqual(build.check_repo(root), [])
+
+    def test_raw_check_needs_whole_value(self):
+        root = make_repo(self.d, [row(indicator="192.0.2.1"),
+                                  row(type="domain", indicator="bad.example", source_url="https://vendor-b.example/r")],
+                         extra={"detections.md": "192.0.2.10 and notbad.example are different\n"})
+        self.assertEqual(build.check_repo(root), [])
+
+    def test_docs_and_sources_not_scanned(self):
+        root = make_repo(self.d, [row()], extra={"docs/plan.md": "192.0.2.10\n", "sources/copy.md": "192.0.2.10\n"})
+        self.assertEqual(build.check_repo(root), [])
+
+    def test_dot_directories_not_scanned(self):
+        root = make_repo(self.d, [row()], extra={".superpowers/notes.md": "192.0.2.10\n", ".claude/x.md": "192.0.2.10\n"})
+        self.assertEqual(build.check_repo(root), [])
+
+    def test_missing_csv_is_an_error_not_a_crash(self):
+        root = make_repo(self.d, [row()])
+        (root / "indicators.csv").unlink()
+        self.assertTrue(any("indicators.csv" in e for e in build.check_repo(root)))
+
+    def test_main_exit_codes(self):
+        root = make_repo(self.d, [row()])
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(build.main(["--check"], root=root), 0)
+            (root / "indicators.md").unlink()
+            self.assertEqual(build.main(["--check"], root=root), 1)
+            self.assertEqual(build.main([], root=root), 0)
+        self.assertTrue((root / "indicators.md").exists())
 
 
 if __name__ == "__main__":

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import csv
 import ipaddress
+import argparse
 import re
+import sys
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -244,3 +246,101 @@ def render_indicators_md(rows: list[dict[str, str]], bulk_rows: list[dict[str, s
                 out.append("- " + "; ".join(parts))
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+ROOT = Path(__file__).resolve().parent.parent
+CLUSTER_PAGE_RE = re.compile(r"^(C-\d{2})-.+\.md$")
+
+
+def find_cluster_pages(root: Path) -> dict[str, list[str]]:
+    pages: dict[str, list[str]] = {}
+    for p in sorted((root / "clusters").glob("*.md")):
+        m = CLUSTER_PAGE_RE.match(p.name)
+        if m:
+            pages.setdefault(m.group(1), []).append(p.relative_to(root).as_posix())
+    return pages
+
+
+def _load(root: Path):
+    """Return (rows, bulk_rows, errors); errors include missing files and row errors."""
+    errors, data = [], {}
+    for name, check in (("indicators.csv", check_indicators), ("indicators-bulk.csv", check_bulk)):
+        if not (root / name).is_file():
+            errors.append(f"{name}: missing")
+            continue
+        header, rows = read_csv(root / name)
+        errors += check(header, rows, name)
+        data[name] = rows
+    return data.get("indicators.csv", []), data.get("indicators-bulk.csv", []), errors
+
+
+def _render(root: Path, rows, bulk) -> str:
+    paths = {cid: p[0] for cid, p in find_cluster_pages(root).items()}
+    return render_indicators_md(rows, bulk, paths)
+
+
+def build(root: Path) -> list[str]:
+    rows, bulk, errors = _load(root)
+    if errors:
+        return errors
+    (root / "indicators.md").write_text(_render(root, rows, bulk), encoding="utf-8")
+    return []
+
+
+def _raw_values(rows, bulk) -> set[str]:
+    vals = {r["indicator"] for r in rows if r["type"] in NETWORK_TYPES and r["safe_to_block"] != "no"}
+    return vals | {r["indicator"] for r in bulk if r["type"] in NETWORK_TYPES}
+
+
+def _markdown_files(root: Path):
+    for p in sorted(root.rglob("*.md")):
+        parts = p.relative_to(root).parts
+        # Skip docs, saved sources and every top-level dot directory (.git, .superpowers, .claude).
+        if len(parts) > 1 and (parts[0] in ("docs", "sources") or parts[0].startswith(".")):
+            continue
+        yield p
+
+
+def check_repo(root: Path) -> list[str]:
+    rows, bulk, errors = _load(root)
+    pages = find_cluster_pages(root)
+    if not errors:
+        md = root / "indicators.md"
+        if not md.is_file() or md.read_text(encoding="utf-8") != _render(root, rows, bulk):
+            errors.append("indicators.md: out of date, run python3 scripts/build.py")
+    for cid in sorted({r["cluster"] for r in rows if r.get("cluster")} - pages.keys()):
+        errors.append(f"cluster {cid}: used in indicators.csv but has no page in clusters/")
+    for cid, paths in sorted(pages.items()):
+        if len(paths) > 1:
+            errors.append(f"cluster {cid}: more than one page ({', '.join(paths)})")
+    readme = root / "README.md"
+    readme_text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    for url in sorted({r["source_url"] for r in [*rows, *bulk]}):
+        if url not in readme_text:
+            errors.append(f"README.md: source_url not listed: {url}")
+    values = sorted(_raw_values(rows, bulk))
+    for p in _markdown_files(root):
+        text = p.read_text(encoding="utf-8")
+        rel = p.relative_to(root).as_posix()
+        for v in values:
+            if v in text and re.search(
+                r"(?<![A-Za-z0-9.\-])" + re.escape(v) + r"(?![A-Za-z0-9\-])(?!\.[A-Za-z0-9])", text
+            ):
+                errors.append(f"{rel}: raw indicator {v!r} (defang it)")
+    return errors
+
+
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+    ap = argparse.ArgumentParser(description="Build indicators.md or check the repo.")
+    ap.add_argument("--check", action="store_true", help="validate the repo without writing")
+    args = ap.parse_args(argv)
+    errors = check_repo(root) if args.check else build(root)
+    if errors:
+        print("\n".join(errors), file=sys.stderr if args.check else sys.stdout)
+        return 1
+    print("OK" if args.check else "Wrote indicators.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
