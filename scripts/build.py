@@ -43,6 +43,9 @@ def defang(value: str, type_: str) -> str:
         return value.replace(".", "[.]")
     if type_ == "url":
         scheme, rest = value.split("://", 1)
+        scheme = scheme.lower()
+        netloc = re.match(r"[^/?#]*", rest).group()
+        rest = rest.replace(netloc, netloc.lower(), 1)  # hostname is lowercased by urlsplit
         netloc = re.match(r"[^/?#]*", rest).group()
         host = urlsplit(value).hostname or ""
         kind = "ipv6" if ":" in host else "ipv4" if re.fullmatch(r"[\d.]+", host) else "domain"
@@ -76,6 +79,9 @@ def _value_problem(value: str, type_: str) -> str | None:
         return None if DOMAIN_RE.match(value) else "not a raw lowercase domain"
     if type_ == "url":
         host = urlsplit(value).netloc if _http_url_ok(value) else ""
+        raw = value.split("://", 1)[0] + "://" + host if host else ""
+        if raw and (raw != raw.lower()):
+            return "URL scheme and host must be lowercase"
         return None if host and "[" not in host else "not a raw http(s) URL"
     if type_ in HASH_RE:
         return None if re.fullmatch(HASH_RE[type_], value) else f"not a lowercase {type_} hex digest"

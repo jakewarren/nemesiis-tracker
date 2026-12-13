@@ -47,6 +47,9 @@ class TestDefang(unittest.TestCase):
         self.assertEqual(build.defang("http://192.0.2.10:8080/data.js", "url"), "hxxp://192.0.2[.]10:8080/data.js")
         self.assertEqual(build.defang("https://cdn.example.net/a.b", "url"), "hxxps://cdn[.]example[.]net/a.b")
 
+    def test_url_defang_never_leaves_live_host(self):
+        self.assertEqual(build.defang("HTTP://Bad.Example/x", "url"), "hxxp://bad[.]example/x")
+
     def test_ip_port_defangs_ip_part(self):
         self.assertEqual(build.defang("192.0.2.10:8080", "ip_port"), "192.0.2[.]10:8080")
 
@@ -111,6 +114,11 @@ class TestCheckIndicators(unittest.TestCase):
         self.assertEqual(errs(row(type="ip_port", indicator="192.0.2.10:8080")), [])
         self.assertTrue(errs(row(type="ip_port", indicator="192.0.2.10")))
         self.assertTrue(errs(row(type="ip_port", indicator="192.0.2.10:70000")))
+
+    def test_url_scheme_and_host_must_be_lowercase(self):
+        self.assertTrue(errs(row(type="url", indicator="http://Bad.Example/x")))
+        self.assertTrue(errs(row(type="url", indicator="HTTP://bad.example/x")))
+        self.assertEqual(errs(row(type="url", indicator="http://bad.example/X")), [])
 
     def test_source_url_must_be_http(self):
         self.assertTrue(errs(row(source_url="vendor-a.example/report")))
