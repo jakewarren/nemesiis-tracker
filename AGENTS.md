@@ -73,8 +73,8 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 ### Clusters
 
 - Compare the activity with every existing cluster page. Classify each overlap and grade it (Confidence), and count independent observations (Analytic standards).
-- Create a cluster when activity is tied together by at least one concrete technical overlap: shared infrastructure, payload, tooling or a unique artifact. One source is enough. Copy `templates/cluster.md` to `clusters/C-NN-<slug>.md` (Style).
-- `cluster_confidence` high or medium makes the activity a member. A low link with an articulable overlap with one specific cluster goes under that cluster's `## Possibly related`, with its evidence and confidence, and its non-generic rows carry the `C-NN` with `low`. Activity with no such overlap and no internal overlap of its own goes in the Unclustered activity table in `clusters/README.md` with the reason, and its rows leave `cluster` empty. An indicator that links to two clusters, or to one cluster at two levels, takes the strongest link on all its rows and describes the other in `notes`.
+- Create a cluster when activity is tied together by at least one concrete technical overlap: shared infrastructure, payload, tooling or a unique artifact. One source is enough. Copy `templates/cluster.md` to `clusters/C-NN-<slug>.md` (Style). A cluster whose overlap rests on generic values may have no tagged indicator rows; its page says so under Infrastructure or Indicators and detections.
+- `cluster_confidence` high or medium makes the activity a member. A low link with an articulable overlap with one specific cluster goes under that cluster's `## Possibly related`, with its evidence and confidence, and its non-generic rows carry the `C-NN` with `low`. Activity with no such overlap and no internal overlap of its own goes in the Unclustered activity table in `clusters/README.md` with the reason, and its rows leave `cluster` empty. An indicator that links to two clusters, or to one cluster at two levels, takes the strongest link on all its rows and records the other as `ALSO-LINKED:` in `notes`.
 - Never merge or rename a cluster silently: call it out under `## Cluster decisions` in the PR description.
 - Keep the `clusters/README.md` table current. On every cluster page you touch, bring every section up to date, including Last updated and the Evidence base. A page's Cluster confidence grades its Bottom line claim on the `cluster_confidence` scale. Defined by is `same operator`, `same kit`, or `shared infrastructure` (activity tied by delivery or C2 infrastructure where one operator is not shown).
 
@@ -84,14 +84,14 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 - Same logic from several vendors is one entry with several sources: extend the existing entry instead of adding one.
 - Always link the vendor's original and summarize its logic in plain language. Check the license before copying rule text: copy it only when the license clearly allows it (for example SigmaHQ DRL, MIT, Apache-2.0), and state the license beside it. No stated license means do not copy. Defang network indicators in copied rule text.
 - Derived logic is plain language only; never write Sigma, YARA, KQL or SPL. It is always `derived by bot (untested)` with `Fidelity: untested` and its expected false-positive drivers, and it is checked against every reported variant (for example both staging paths).
-- Vendor Fidelity is the vendor's validation status only, with a one-line reason, or `not stated`. A vendor confidence rating or a Sigma `level` (severity) is not Fidelity; put it in Logic or Known false positives if useful.
+- Vendor Fidelity is the vendor's validation status only, with a one-line reason: `high`, `medium` or `low`, `untested (vendor says)` when the vendor says the rule is not yet validated, or `not stated`. A vendor confidence rating or a Sigma `level` (severity) is not Fidelity; put it in Logic or Known false positives if useful.
 - Every entry names its logging prerequisites, for example the audit SACL Event 4663 needs, or custom IIS fields for request headers.
 
 ### README
 
 - **At a glance:** replace `Not yet recorded` as sources report values. Every value cites its source with a link. When sources disagree, give both values with their sources. Earliest exploitation reported lists each source's date.
 - **Resources:** rows oldest first, `| Publish Date | Type | Description | Source |`.
-  - `Publish Date`: the date the publisher prints on the page, as ISO. An update row uses that update's date.
+  - `Publish Date`: the date the publisher prints on the page, as ISO. If it prints no original date, use the earliest dated evidence (the first update's date or the earliest archive snapshot) and say which in the Description. An update row uses that update's date. These are the publisher's local dates, while `first_reported`, `first_seen`/`last_seen` and cluster timelines are UTC, so a one-day difference is expected.
   - `Type`: `Resource`, `Capabilities`, `Infrastructure`, `Adversary`, `Victim`, `Information`, or combinations with `/` (`Victim/Capabilities`).
   - `Description`: `<Source>: <what it covers>; <actionable items>`, for example `IOCs, YARA & Sigma (gists), KQL hunting queries` as the actionable items. Note related CVEs covered, and link clusters as `[C-01](clusters/C-01-<slug>.md)`.
   - `Source`: a link to the exact `source_url` used in the CSVs. `--check` fails otherwise.
@@ -102,8 +102,8 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 Indicator `confidence` measures how much a match on **this exact value alone** indicates NemesIIS-related malicious activity:
 
 - **high**: attacker-unique values (hash, qTox ID, attacker hostname, unique staging path).
-- **medium**: attacker infrastructure on rotating hosting (for example DigitalOcean droplet IPs), an IP with unknown hosting, hashes of public offensive or open-source tools (xmrig, nps, public webshells: a match means the tool, not NemesIIS), or a relayed value.
-- **low**: values that are generic or legitimate on their own (`README.md`, `HOSTNAME.EXE`, standard ASP.NET folders), legitimate dual-use software, or inferred. A generic value (defined under `safe_to_block` in Style) is always low: the two go together.
+- **medium**: attacker infrastructure on rotating hosting (for example DigitalOcean droplet IPs), an IP with unknown hosting, hashes of public offensive or open-source tools (xmrig, nps, GodPotato, public webshells: a match means the tool, not NemesIIS), or a relayed value.
+- **low**: values that are generic or legitimate on their own (`README.md`, `HOSTNAME.EXE`, standard ASP.NET folders), legitimate signed admin or remote-access software in routine enterprise use (AnyDesk, PsExec, rclone), or inferred. A generic value (defined under `safe_to_block` in Style) is always low.
 
 When more than one level fits, use the lowest. A row's confidence reflects only its own source. A VARIANT never lowers it.
 
@@ -141,15 +141,16 @@ Capability overlaps count once however unique, and are capped at low when the ar
 
   The `--check` raw-value scan skips values marked `safe_to_block=no`, because they appear in ordinary links.
 - `safe_to_block` is judged on the exact value, so every row of an indicator carries the same answer:
-  - **`no`** for generic values, which occur legitimately on their own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, parent platforms (google[.]com, github[.]com), legitimate dual-use software, and compromised legitimate domains (mark the full payload URL `yes` instead).
-  - **IPs and IP:ports** are `yes` only when the source lists them as attacker infrastructure (C2, payload host, or an exploit source it attributes to the actor) with no sign of shared or CDN hosting; say so in `context` when the hosting is unknown. Every other IP is `no`, including unattributed mass-scanning sources, CDN, anycast and shared-hosting addresses (including the address behind a shared-platform host), and research scanners. CDN, anycast and shared-hosting addresses and research scanners are generic values.
+  - **`no`** for generic values, which occur legitimately on their own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, parent platforms (google[.]com, github[.]com), legitimate signed admin or remote-access software, and compromised legitimate domains (mark the full payload URL `yes` instead).
+  - **IPs and IP:ports** are `yes` only when the source lists them as attacker infrastructure (C2, payload host, or an exploit source it attributes to the actor), or describes an attacker-run function (a reverse-shell or callback endpoint, a private mining pool), with no sign of shared or CDN hosting. When the source gives no explicit role or hosting, write our reading and `hosting not stated` in `context`. Every other IP is `no`, including unattributed mass-scanning sources, CDN, anycast and shared-hosting addresses (including the address behind a shared-platform host), and research scanners. CDN, anycast and shared-hosting addresses and research scanners are generic values.
   - **`yes`** for everything else, including attacker-unique hostnames and URLs on shared platforms (an aliyuncs bucket, a workers[.]dev host), with the platform named in `context`.
 - Fixed values go in the indicator set. Regexes and behaviors (custom `X-` request headers whose case varies, w3wp.exe spawning MSBuild.exe) go in detections.
-- Placeholders use one scheme: `<Nhex>` (for example `<10hex>` in `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), `<digits>`, `<PID>`, and `<any>` for a vendor wildcard. Windows environment variables are written as Windows writes them (`%TEMP%`, `%APPDATA%`) and count as placeholders. A literal `*` in a real value (a findstr command line) stays literal. The vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
+- Placeholders use one scheme: `<Nhex>` (for example `<10hex>` in `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), `<Nalnum>` for a fixed-length alphanumeric token (a vendor's `[a-z0-9]{6}` is `<6alnum>`), `<digits>`, `<PID>`, and `<any>` only for an unbounded wildcard. Windows environment variables are written as Windows writes them (`%TEMP%`, `%APPDATA%`) and count as placeholders. A literal `*` in a real value (a findstr command line) stays literal. The vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
 - `notes` conventions, on every affected row:
-  - `CONFLICT: <what disagrees, with whom>`, only for claims about one fact that exclude each other, including two statements in one report. A value that changed between versions of an artifact is a VARIANT.
+  - `CONFLICT: <what disagrees, with whom>`, only for claims about one fact that exclude each other, including two statements in one report. A value that changed between versions of an artifact is a VARIANT, unless the source corrects an error: then the old value gets `WITHDRAWN <date>: corrected to <new>` and the new value its own row.
   - `VARIANT: <other value, source, likely reason>`, for values that can both be true (for example the SystemTemp and Temp staging paths).
   - `SAME-EVENT?: <other source>`.
+  - `ALSO-LINKED: <C-NN> <level> — <why>` for the second link that the one-pair rule (Clusters) moves out of `cluster`.
   - `WITHDRAWN <date>: …` when the source withdraws the value. The row is kept.
 - IDs: clusters are `C-NN` (two digits) with one page `clusters/C-NN-<slug>.md`, where the slug is a short lowercase hyphenated name (`C-01-sorry-loader-kit.md`). Detections are `D-NN`. New IDs take the next free number and are never reused.
 

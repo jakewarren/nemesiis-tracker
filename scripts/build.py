@@ -176,8 +176,9 @@ def check_bulk(header: list[str], rows: list[dict[str, str]], label: str = "indi
     return _check_rows(header, BULK_HEADER, rows, label, False)
 
 
-# <PID>-style placeholders and %VAR% environment variables; a literal * and URL %XX escapes are not patterns.
-PATTERN_RE = re.compile(r"<[^<>]+>|%(?![0-9A-Fa-f]{2}%)[A-Za-z_][\w()]*%")
+# <PID>-style placeholders, and %VAR% environment variables outside URLs (where % is an escape); a literal * is not a pattern.
+PATTERN_RE = re.compile(r"<[^<>]+>")
+ENV_VAR_RE = re.compile(r"%[A-Za-z_][\w()]*%")
 
 
 def _code(value: str) -> str:
@@ -233,7 +234,7 @@ def render_indicators_md(rows: list[dict[str, str]], bulk_rows: list[dict[str, s
                 meta.append(f"clusters: {clusters}")
             if any(r["safe_to_block"] == "no" for r in rs):
                 meta.append("⚠ Do not block")
-            if PATTERN_RE.search(v):
+            if PATTERN_RE.search(v) or (t != "url" and ENV_VAR_RE.search(v)):
                 meta.append("⚠ pattern, not a literal value")
             out += [f"### {_code(defang(v, t))}", "", " · ".join(meta), ""]
             for r in sorted(rs, key=lambda r: (r["first_reported"], r["source"], sorted(r.items()))):

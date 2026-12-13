@@ -200,9 +200,12 @@ class TestRender(unittest.TestCase):
         v = r"C:\ProgramData\DeviceHealth_<10hex>\project.xml"
         self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=v)]))
         self.assertNotIn("pattern, not a literal value", render([row()]))
-        self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=r"%TEMP%\x.exe")]))
+        for env in (r"%TEMP%\x.exe", r"%CD%\x.exe"):
+            with self.subTest(env=env):
+                self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=env)]))
         for literal in (r'cmd /c findstr /s /i "nemesis" C:\inetpub\*.config',  # a real * is not a placeholder
-                        "https://bad.example/a%E2%80%99b"):  # URL percent-encoding is not %VAR%
+                        "https://bad.example/a%E2%80%99b",  # URL percent-encoding is not %VAR%
+                        "http://bad.example/scripts/..%c0%af..%c0%afwindows%c0%afsystem32/cmd.exe"):
             with self.subTest(literal=literal):
                 t = "url" if literal.startswith("http") else "command_line"
                 self.assertNotIn("pattern, not a literal value", render([row(type=t, indicator=literal)]))
