@@ -31,9 +31,9 @@ Every step is required. Run one ingest at a time.
 
 ### Reading and verbatim copies
 
-**Reading.** If the owner gave you a saved copy, read that; it overrides the methods below. Otherwise use, in order: (a) your own web fetch tool, (b) a browser tool, (c) `https://markdown.new/<full report URL>`, which returns the page as Markdown (verified 2026-12-13). Move on only when a method fails or leaves parts unread (truncation, collapsed sections, unread pages). List anything still unread (images, truncated parts, blocked files) under `## Could not read` in the PR description.
+**Reading.** If the owner gave you a saved copy, read that. Otherwise use the first method that gives a complete read, and try the next only if it fails or leaves parts unread (truncation, collapsed sections): (a) your own web fetch tool, (b) a browser tool, (c) `https://markdown.new/<full report URL>`, which returns the page as Markdown (verified 2026-12-13). List anything still unread (images, truncated parts, blocked files) under `## Could not read` in the PR description.
 
-**Values.** Indicator values come only from a **verbatim copy** saved in `sources/`, one per document (the report and each attached file), never from a fetch tool that returns a model's summary: summaries have returned shortened hashes. Make each copy with the first of these that captures the values:
+**Values.** Indicator values come only from a **verbatim copy** saved in `sources/`, never from a fetch tool that returns a model's summary: summaries have returned shortened hashes. Make ONE copy per document (the report and each attached file) with the first method below that captures the values. The later methods are fallbacks for when an earlier one fails (for example a challenge page); do not run them all.
 
 1. curl or Python urllib HTML, for example `curl -sL <url> -o sources/<source-slug>.html`. A challenge or error page is a failure: Huntress serves curl a Cloudflare challenge.
 2. A raw GitHub file, `gh api repos/<owner>/<repo>/contents/<path>?ref=<commit> -H "Accept: application/vnd.github.raw"`, cited by commit permalink (`.../blob/<commit>/<path>`). For a gist, `gh api gists/<id>` gives the revision as `history[0].version`; save `https://gist.githubusercontent.com/<owner>/<id>/raw/<revision>/<filename>` and cite that revision permalink.
@@ -89,10 +89,8 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 
 ### README
 
-- **At a glance:** replace `Not yet recorded` as sources report values. Every value cites its source with a link. When sources disagree, give both values with their sources. Earliest exploitation reported lists each source's date.
-- **Resources:** rows oldest first, `| Publish Date | Type | Description | Source |`.
+- **Resources:** rows oldest first, `| Publish Date | Description | Source |`.
   - `Publish Date`: the date the publisher prints on the page, as ISO. If it prints no original date, use the earliest dated evidence (the first update's date or the earliest archive snapshot) and say which in the Description. An update row uses that update's date. These are the publisher's local dates, while `first_reported`, `first_seen`/`last_seen` and cluster timelines are UTC, so a one-day difference is expected.
-  - `Type`: `Resource`, `Capabilities`, `Infrastructure`, `Adversary`, `Victim`, `Information`, or combinations with `/` (`Victim/Capabilities`).
   - `Description`: `<Source>: <what it covers>; <actionable items>`, for example `IOCs, YARA & Sigma (gists), KQL hunting queries` as the actionable items. Note related CVEs covered, and link clusters as `[C-01](clusters/C-01-<slug>.md)`.
   - `Source`: a link to the exact `source_url` used in the CSVs. `--check` fails otherwise.
 - On first processing of a report that already carries dated updates, add one row for the original publication plus one per material update, each with its own date. When reprocessing, a material update (new victims, payload, ransomware deployment, new cluster evidence) gets a new dated row such as `Huntress Update #8: …`, and a minor edit refreshes the existing row.

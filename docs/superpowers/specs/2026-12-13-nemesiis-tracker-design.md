@@ -151,7 +151,7 @@ The owner chose B.
 ### 6.1 Repository layout
 
 ```
-README.md               At a glance + master resource table (hand-edited)
+README.md               Master resource table (hand-edited)
 AGENTS.md               The playbook every agent follows
 CLAUDE.md               One line: follow AGENTS.md
 indicators.csv          Master copy: one row per indicator per source report, raw values
@@ -174,17 +174,11 @@ LICENSE
 ```
 
 ### 6.2 README.md
-1. Title and one-line purpose.
-2. **At a glance.** CVE, CVSS, affected .NET Framework and Windows versions (with the
-   vendor disagreement noted), patch dates and reboot requirement, KEV status, earliest
-   exploitation reported (each source's date, because it sets where a retro-hunt
-   starts), and the unpatchable Windows Server 2012/2012 R2 note. Links to indicators, detections and
-   clusters.
-3. **Master resource table** with MOVEit's four columns:
-   `Publish Date | Type | Description | Source`.
-   - Type uses MOVEit's Diamond Model vocabulary: Resource, Capabilities,
-     Infrastructure, Adversary, Victim, Information. Combinations like
-     `Victim/Capabilities` are allowed.
+Owner change 2026-12-13: At a glance and the Type column removed.
+
+1. Title and one-line purpose, with links to indicators, detections and clusters.
+2. **Master resource table** with three columns:
+   `Publish Date | Description | Source`.
    - The description names actionable content and the related CVEs covered, and links
      clusters as `[C-01](clusters/C-01-...)`.
    - Rows are in chronological order. Material updates get their own row, for example
@@ -416,7 +410,6 @@ clusters (miners, webshell toolkits and so on); they are not pre-decided here.
 ## 7. Calls made by Claude (not discussed; owner may change)
 - ISO dates (`2026-12-09`) in the README table instead of MOVEit's "9 Dec", because
   the campaign may cross into 2027.
-- An "At a glance" section at the top of the README.
 - Cluster IDs `C-NN` and detection IDs `D-NN`.
 - The CSV column set in §6.3, including `observation`, `safe_to_block` and the
   `CONFLICT:` convention in `notes`.
