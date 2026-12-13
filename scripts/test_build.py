@@ -351,5 +351,27 @@ class TestRepo(unittest.TestCase):
         self.assertTrue((root / "indicators.md").exists())
 
 
+class TestAgentsMd(unittest.TestCase):
+    text = (Path(__file__).resolve().parent.parent / "AGENTS.md").read_text(encoding="utf-8") \
+        if (Path(__file__).resolve().parent.parent / "AGENTS.md").exists() else ""
+
+    def test_required_sections(self):
+        for h in ("## What this repo is", "## Inputs", "## Procedure", "## Confidence",
+                  "## Analytic standards", "## Style", "## Git and publishing"):
+            with self.subTest(h=h):
+                self.assertIn(h, self.text)
+
+    def test_required_conventions(self):
+        for term in ("CONFLICT:", "VARIANT:", "SAME-EVENT?:", "WITHDRAWN", "verbatim copy",
+                     "https://markdown.new/", "capability", "operator"):
+            with self.subTest(term=term):
+                self.assertIn(term, self.text)
+
+    def test_lists_every_vocabulary_value(self):
+        for v in (*build.TYPES, *build.ROLES):
+            with self.subTest(v=v):
+                self.assertIn(f"`{v}`", self.text)
+
+
 if __name__ == "__main__":
     unittest.main()
