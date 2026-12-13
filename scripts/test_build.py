@@ -200,6 +200,12 @@ class TestRender(unittest.TestCase):
         v = r"C:\ProgramData\DeviceHealth_<10hex>\project.xml"
         self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=v)]))
         self.assertNotIn("pattern, not a literal value", render([row()]))
+        self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=r"%TEMP%\x.exe")]))
+        for literal in (r'cmd /c findstr /s /i "nemesis" C:\inetpub\*.config',  # a real * is not a placeholder
+                        "https://bad.example/a%E2%80%99b"):  # URL percent-encoding is not %VAR%
+            with self.subTest(literal=literal):
+                t = "url" if literal.startswith("http") else "command_line"
+                self.assertNotIn("pattern, not a literal value", render([row(type=t, indicator=literal)]))
 
     def test_markdown_special_characters_render_literally(self):
         v = r"C:\ProgramData\DeviceHealth_<10 hex>\project.xml"

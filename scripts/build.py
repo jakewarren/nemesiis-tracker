@@ -176,7 +176,8 @@ def check_bulk(header: list[str], rows: list[dict[str, str]], label: str = "indi
     return _check_rows(header, BULK_HEADER, rows, label, False)
 
 
-PATTERN_RE = re.compile(r"<[^<>]+>|\*")
+# <PID>-style placeholders and %VAR% environment variables; a literal * and URL %XX escapes are not patterns.
+PATTERN_RE = re.compile(r"<[^<>]+>|%(?![0-9A-Fa-f]{2}%)[A-Za-z_][\w()]*%")
 
 
 def _code(value: str) -> str:

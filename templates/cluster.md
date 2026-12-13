@@ -4,9 +4,11 @@
 
 ## Bottom line
 
-**Evidence base:** N independent observations
-**Defined by:** same operator | same kit
-**Main alternative:** <the best competing explanation>
+_Two to four sentences._
+
+- **Evidence base:** N independent observations
+- **Defined by:** same operator | same kit | shared infrastructure
+- **Main alternative:** <the best competing explanation>
 
 ## Vendor names
 

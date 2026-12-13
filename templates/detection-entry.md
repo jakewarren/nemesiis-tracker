@@ -5,7 +5,7 @@
 - **Rule text:** <rule text if the license allows, otherwise a link and summary>
 - **Log source, fields and prerequisites:** <what must be logged and enabled>
 - **Logic:** <plain-language description of what it matches>
-- **Fidelity:** high | medium | low as vendor-validated, or untested for derived logic
+- **Fidelity:** high | medium | low as vendor-validated, not stated, or untested for derived logic
 - **Known false positives:** <list, or none reported>
 - **Gaps and evasions:** <what it misses>
 - **Clusters:** <C-NN links>

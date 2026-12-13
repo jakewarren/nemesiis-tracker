@@ -20,8 +20,8 @@ Every step is required. Run one ingest at a time.
 0. **Branch.** Start from an up-to-date `main`, check for unmerged ingest branches and create `ingest/<source-slug>-<yyyymmdd>` (Git and publishing).
 1. **Read and copy the whole report**: every update, table, footnote and image, plus attached files (Reading and verbatim copies).
 2. **Extract** the resource row, indicators, detection logic, activity, TTPs and claims, keeping each claim's hedging. Take values, timestamps, dates, signature IDs and quoted hedges from the verbatim copy, never from a summarized read.
-3. **Classify every claim** as observed (`first-hand`), `inferred` or `relayed`, and name its vantage point: victim telemetry, sensor or honeypot, sample analysis, or scan. Convert times to UTC (Style).
-4. **Write indicator rows** (Indicator rows). Check hash lengths against their type, set `safe_to_block`, and never invent or complete a value.
+3. **Classify every claim** as observed (`first-hand`), `inferred` or `relayed`, and name its vantage point (see `context`). Convert times to UTC (Style).
+4. **Write indicator rows** (Indicator rows). Check hash lengths against their type and set `safe_to_block`.
 5. **Merge** with existing data. An indicator already in `indicators.csv` gets a new row for this source. Apply the `notes` conventions (Style) on every affected row and on the cluster page.
 6. **Cluster** the activity (Clusters, Confidence).
 7. **Update `detections.md`** (Detections).
@@ -36,14 +36,15 @@ Every step is required. Run one ingest at a time.
 **Values.** Indicator values come only from a **verbatim copy** saved in `sources/`, one per document (the report and each attached file), never from a fetch tool that returns a model's summary: summaries have returned shortened hashes. Make each copy with the first of these that captures the values:
 
 1. curl or Python urllib HTML, for example `curl -sL <url> -o sources/<source-slug>.html`. A challenge or error page is a failure: Huntress serves curl a Cloudflare challenge.
-2. A raw GitHub file, `gh api repos/<owner>/<repo>/contents/<path>?ref=<commit> -H "Accept: application/vnd.github.raw"`, cited by commit permalink (`.../blob/<commit>/<path>`).
+2. A raw GitHub file, `gh api repos/<owner>/<repo>/contents/<path>?ref=<commit> -H "Accept: application/vnd.github.raw"`, cited by commit permalink (`.../blob/<commit>/<path>`). For a gist, `gh api gists/<id>` gives the revision as `history[0].version`; save `https://gist.githubusercontent.com/<owner>/<id>/raw/<revision>/<filename>` and cite that revision permalink.
 3. Browser page text, saved to a file.
 4. markdown.new output, `curl -sL https://markdown.new/<full report URL>`, which works when a site blocks curl.
-5. The owner's copy. Ask for one when 1–4 fail.
+5. A Wayback Machine raw snapshot, `https://web.archive.org/web/<timestamp>id_/<url>`.
+6. The owner's copy. Ask for one when 1–5 fail.
 
-Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) and, in a Markdown copy, Markdown escapes (`nemesis\_url` is `nemesis_url`). Scan the copy for every indicator-shaped string (IPs, domains, URLs, hashes, paths), so a value a summary dropped is not missed. Then confirm every value by exact match in the source's own spelling, before you refang, lowercase, rewrite placeholders or reuse an existing spelling. An unconfirmed value goes under `## Could not read`, not into a CSV. Under `## Checks`, report `Indicators verified against a verbatim copy: N of M`, where M counts every indicator value found in the verbatim copy or the read, and N those you confirmed.
+Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) and, in a Markdown copy, Markdown escapes (`nemesis\_url` is `nemesis_url`). Scan the copy for every indicator-shaped string (IPs, domains, URLs, hashes, paths), so a value a summary dropped is not missed. Then confirm every value by exact match in the source's own spelling, before you refang, lowercase, rewrite placeholders or reuse an existing spelling. An unconfirmed value, including one legible only in an image, goes under `## Could not read` (with the figure number), not into a CSV; `context` may describe it, defanged. Under `## Checks`, report `Indicators verified against a verbatim copy: N of M`: M counts every distinct indicator-shaped value found in the verbatim copies or the read, including values you did not add (each listed under `## Could not read` or explained in one line), and N those you confirmed by exact match.
 
-**Attached material.** Only rows with no per-item context go to `indicators-bulk.csv`, with one `context` shared by all of that source's bulk rows. Split mixed files row by row: Huntress's IOC CSV rows with an `info` value go in `indicators.csv`. On reprocess, replace all of that source's bulk rows and list removed rows in the PR description. `source_url` is always the report URL, also for values from attached files.
+**Attached material.** A value has per-item context when the attached file's row or the report text says something specific about it. Split files row by row: only rows with neither go to `indicators-bulk.csv`, with one `context` shared by all of that source's bulk rows. On reprocess, replace all of that source's bulk rows and list removed rows in the PR description. `source_url` is always the report URL, also for values from attached files.
 
 ### Indicator rows
 
@@ -55,7 +56,7 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 | `type` | One value from the type vocabulary (Style). |
 | `cve` | CVE IDs separated by `;`, for example `CVE-2026-142748;CVE-2026-145705`. |
 | `role` | Roles from the role vocabulary (Style), separated by `;`, for example `exploit_source;payload_host`. |
-| `context` | In your own words, what this source says the value is and did, and its vantage point (victim telemetry, sensor or honeypot, sample analysis, scan). Keep the source's hedges. |
+| `context` | In your own words, what this source says the value is and did, and its vantage point (victim telemetry, sensor or honeypot, sample analysis, scan; `vantage not stated` if the source gives none). Keep the source's hedges. |
 | `source` | The publisher, spelled as in existing rows (`Huntress`, `Unit 42`, `Lupovis`). A report's first-hand and relayed sightings of one value are separate rows: `Lupovis` and `Lupovis (via r3nzsec)`. |
 | `source_url` | The report's canonical URL (its `rel=canonical` link if it has one), with no tracking parameters or fragment. Link exactly this URL in `README.md`. |
 | `first_reported` | The earliest report version you can show evidence for (an update note, an archived copy). Otherwise the date of the version you read, which is an upper bound. It may move earlier with evidence, never later. |
@@ -63,9 +64,9 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 | `first_seen`, `last_seen` | The source's UTC time `YYYY-MM-DDTHH:MM[:SS]Z` or date `YYYY-MM-DD`, else empty. |
 | `observation` | `first-hand`, `relayed` or `inferred`. |
 | `confidence` | `high`, `medium` or `low` (Confidence). |
-| `cluster`, `cluster_confidence` | Both empty, or `C-NN` plus `high`, `medium` or `low` (Confidence). Identical on every row of an indicator. |
+| `cluster`, `cluster_confidence` | Both empty, or `C-NN` plus `high`, `medium` or `low` (Confidence). Identical on every row of an indicator. A generic value (Style) leaves both empty and names the cluster in `context`. |
 | `safe_to_block` | `yes` or `no` (Style). |
-| `notes` | `CONFLICT:`, `VARIANT:`, `SAME-EVENT?:` or `WITHDRAWN` notes (Style), separated by `; `. A value the source withdraws keeps its row with a `WITHDRAWN <date>: …` note. |
+| `notes` | `CONFLICT:`, `VARIANT:`, `SAME-EVENT?:` or `WITHDRAWN` notes (Style), separated by `; `. |
 
 `context` and `notes` are rendered into `indicators.md`: defang any indicator value in them, and put paths, placeholders and vendor spellings in backticks. `indicators-bulk.csv` has the columns `indicator,type,cve,role,context,source,source_url,report_date`, with the same rules.
 
@@ -73,24 +74,24 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 
 - Compare the activity with every existing cluster page. Classify each overlap and grade it (Confidence), and count independent observations (Analytic standards).
 - Create a cluster when activity is tied together by at least one concrete technical overlap: shared infrastructure, payload, tooling or a unique artifact. One source is enough. Copy `templates/cluster.md` to `clusters/C-NN-<slug>.md` (Style).
-- `cluster_confidence` high or medium makes the activity a member. A low link goes only under `## Possibly related` on the cluster page, with its evidence and confidence, and its rows carry the `C-NN` with `low`. Activity that fits no cluster goes in the Unclustered activity table in `clusters/README.md` with the reason, and its rows leave `cluster` empty.
+- `cluster_confidence` high or medium makes the activity a member. A low link with an articulable overlap with one specific cluster goes under that cluster's `## Possibly related`, with its evidence and confidence, and its non-generic rows carry the `C-NN` with `low`. Activity with no such overlap and no internal overlap of its own goes in the Unclustered activity table in `clusters/README.md` with the reason, and its rows leave `cluster` empty. An indicator that links to two clusters takes the strongest link and names the other in `notes`.
 - Never merge or rename a cluster silently: call it out under `## Cluster decisions` in the PR description.
-- Keep the `clusters/README.md` table current. On every cluster page you touch, bring every section up to date, including Last updated and the Evidence base. A page's Cluster confidence grades its Bottom line claim (same operator or same kit) on the `cluster_confidence` scale.
+- Keep the `clusters/README.md` table current. On every cluster page you touch, bring every section up to date, including Last updated and the Evidence base. A page's Cluster confidence grades its Bottom line claim on the `cluster_confidence` scale. Defined by is `same operator`, `same kit`, or `shared infrastructure` (activity tied by delivery or C2 infrastructure where one operator is not shown).
 
 ### Detections
 
 - Write each entry in the `templates/detection-entry.md` format under the `detections.md` heading for where a defender looks, and remove that heading's `_No entries yet._`. New entries take the next free `D-NN`.
 - Same logic from several vendors is one entry with several sources: extend the existing entry instead of adding one.
-- Always link the vendor's original and summarize its logic in plain language. Check the license before copying rule text: copy it only when the license clearly allows it (for example SigmaHQ DRL, MIT, Apache-2.0), and state the license beside it.
+- Always link the vendor's original and summarize its logic in plain language. Check the license before copying rule text: copy it only when the license clearly allows it (for example SigmaHQ DRL, MIT, Apache-2.0), and state the license beside it. No stated license means do not copy. Defang network indicators in copied rule text.
 - Derived logic is plain language only; never write Sigma, YARA, KQL or SPL. It is always `derived by bot (untested)` with `Fidelity: untested` and its expected false-positive drivers, and it is checked against every reported variant (for example both staging paths).
-- Vendor Fidelity is the vendor's own validation with a one-line reason. If the vendor states none, write `not stated`.
+- Vendor Fidelity is the vendor's validation status only, with a one-line reason, or `not stated`. A vendor confidence rating or a Sigma `level` (severity) is not Fidelity; put it in Logic or Known false positives if useful.
 - Every entry names its logging prerequisites, for example the audit SACL Event 4663 needs, or custom IIS fields for request headers.
 
 ### README
 
 - **At a glance:** replace `Not yet recorded` as sources report values. Every value cites its source with a link. When sources disagree, give both values with their sources. Earliest exploitation reported lists each source's date.
 - **Resources:** rows oldest first, `| Publish Date | Type | Description | Source |`.
-  - `Publish Date`: the ISO date of the report version.
+  - `Publish Date`: the date the publisher prints on the page, as ISO. An update row uses that update's date.
   - `Type`: `Resource`, `Capabilities`, `Infrastructure`, `Adversary`, `Victim`, `Information`, or combinations with `/` (`Victim/Capabilities`).
   - `Description`: `<Source>: <what it covers>; <actionable items>`, for example `IOCs, YARA & Sigma (gists), KQL hunting queries` as the actionable items. Note related CVEs covered, and link clusters as `[C-01](clusters/C-01-<slug>.md)`.
   - `Source`: a link to the exact `source_url` used in the CSVs. `--check` fails otherwise.
@@ -101,8 +102,8 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 Indicator `confidence` measures how much a match on **this exact value alone** indicates NemesIIS-related malicious activity:
 
 - **high**: attacker-unique values (hash, qTox ID, attacker hostname, unique staging path).
-- **medium**: attacker infrastructure on rotating hosting (for example DigitalOcean droplet IPs), or a relayed value.
-- **low**: values that are generic or legitimate on their own (`README.md`, `HOSTNAME.EXE`, standard ASP.NET folders), or inferred.
+- **medium**: attacker infrastructure on rotating hosting (for example DigitalOcean droplet IPs), an IP with unknown hosting, hashes of public offensive or open-source tools (xmrig, nps, public webshells: a match means the tool, not NemesIIS), or a relayed value.
+- **low**: values that are generic or legitimate on their own (`README.md`, `HOSTNAME.EXE`, standard ASP.NET folders), legitimate dual-use software, or inferred. A generic value (defined under `safe_to_block` in Style) is always low: the two go together.
 
 When more than one level fits, use the lowest. A row's confidence reflects only its own source. A VARIANT never lowers it.
 
@@ -116,13 +117,13 @@ Capability overlaps count once however unique, and are capped at low when the ar
 
 - **high**: two kinds of overlap, at least one not capability.
 - **medium**: one strong overlap. For example, hello.png shares the kit, the server build and the time window, all before the kit was disclosed. Written as "probable" on the page.
-- **low**: circumstantial only. Low links appear only under `## Possibly related`, or the activity goes in Unclustered with a reason.
+- **low**: circumstantial only. Clusters says where low links go.
 
 ## Analytic standards
 
 - Keep observed, inferred and relayed claims separate, in `observation` and in prose ("Unit 42 observed", "Lupovis relays r3nzsec").
 - Corroboration counts independent observations (different intrusions or vantage points), not reports. Before counting a match, check for same-incident markers (victim type, date, IPs, paths). If two reports may describe one incident, write `SAME-EVENT?: <other source>` in `notes` on the affected rows of both sources and in the cluster Timeline. Unit 42's Sorry case and the r3nzsec Exchange case relayed by Lupovis are the known example.
-- Carry vendor hedges ("our reading", "likely", "going by the code") through to confidence, and never raise a source's certainty.
+- Carry vendor hedges ("our reading", "likely", "going by the code") through to confidence, and never raise a source's certainty. The only enrichment beyond the source is an RDAP, WHOIS or ASN hosting lookup, labelled in `context` as `our lookup (<tool>, YYYY-MM-DD)`. It is never provenance and never raises confidence on its own.
 - Attribute to an actor only as strongly as the source does, and say whose attribution it is. A malware family match such as Sorry is not an actor.
 - Prefer "not reported" to a guess, and never invent or complete a value.
 - Record intelligence gaps under Open questions and intelligence gaps on the cluster page.
@@ -140,15 +141,16 @@ Capability overlaps count once however unique, and are capped at low when the ar
 
   The `--check` raw-value scan skips values marked `safe_to_block=no`, because they appear in ordinary links.
 - `safe_to_block` is judged on the exact value, so every row of an indicator carries the same answer:
-  - **`no`** when the value occurs legitimately on its own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, parent platforms (google[.]com, github[.]com), CDN, anycast and shared-hosting IPs (including the address behind a shared-platform host), compromised legitimate domains (mark the full payload URL `yes` instead), and research scanners.
-  - **`yes`** otherwise, including attacker-unique hostnames and URLs on shared platforms (an aliyuncs bucket, a workers[.]dev host), with the platform named in `context`. If you cannot tell whether an IP is dedicated, say so in `context`, and mark it `yes` only if the source says the attacker operates it, otherwise `no`.
+  - **`no`** for generic values, which occur legitimately on their own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, parent platforms (google[.]com, github[.]com), legitimate dual-use software, and compromised legitimate domains (mark the full payload URL `yes` instead).
+  - **IPs and IP:ports** are `yes` only when the source lists them as attacker infrastructure (C2, payload host, or an exploit source it attributes to the actor) with no sign of shared or CDN hosting; say so in `context` when the hosting is unknown. Every other IP is `no`, including unattributed mass-scanning sources, CDN, anycast and shared-hosting addresses (including the address behind a shared-platform host), and research scanners.
+  - **`yes`** for everything else, including attacker-unique hostnames and URLs on shared platforms (an aliyuncs bucket, a workers[.]dev host), with the platform named in `context`.
 - Fixed values go in the indicator set. Regexes and behaviors (custom `X-` request headers whose case varies, w3wp.exe spawning MSBuild.exe) go in detections.
-- Placeholder values use one notation, `<10hex>`, `<6hex>`, `<PID>` or `*` (for example `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), and the vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
+- Placeholders use one scheme: `<Nhex>` (for example `<10hex>` in `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), `<digits>`, `<PID>`, and `<any>` for a vendor wildcard. Windows environment variables are written as Windows writes them (`%TEMP%`, `%APPDATA%`) and count as placeholders. A literal `*` in a real value (a findstr command line) stays literal. The vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
 - `notes` conventions, on every affected row:
-  - `CONFLICT: <what disagrees, with whom>`, only for claims about one fact that exclude each other.
+  - `CONFLICT: <what disagrees, with whom>`, only for claims about one fact that exclude each other, including two statements in one report. A value that changed between versions of an artifact is a VARIANT.
   - `VARIANT: <other value, source, likely reason>`, for values that can both be true (for example the SystemTemp and Temp staging paths).
   - `SAME-EVENT?: <other source>`.
-  - `WITHDRAWN <date>: …`.
+  - `WITHDRAWN <date>: …` when the source withdraws the value. The row is kept.
 - IDs: clusters are `C-NN` (two digits) with one page `clusters/C-NN-<slug>.md`, where the slug is a short lowercase hyphenated name (`C-01-sorry-loader-kit.md`). Detections are `D-NN`. New IDs take the next free number and are never reused.
 
 **`type` vocabulary**
