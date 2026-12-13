@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+import csv
+import ipaddress
+import re
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+INDICATOR_HEADER = [
+    "indicator", "type", "cve", "role", "context", "source", "source_url",
+    "first_reported", "report_date", "first_seen", "last_seen", "observation",
+    "confidence", "cluster", "cluster_confidence", "safe_to_block", "notes",
+]
+BULK_HEADER = ["indicator", "type", "cve", "role", "context", "source", "source_url", "report_date"]
+TYPES = (
+    "ipv4", "ipv6", "domain", "url", "ip_port", "sha256", "sha1", "md5", "file_path",
+    "file_name", "scheduled_task", "registry_key", "mutex", "http_header", "user_agent",
+    "tox_id", "crypto_key", "dotnet_module", "service_name", "command_line", "other",
+)
+ROLES = (
+    "exploit_source", "scanner", "payload_host", "c2", "download_url", "payload", "loader",
+    "webshell", "staging_path", "persistence", "ransom_note", "encryptor", "miner",
+    "mining_pool", "tool", "marker", "crypto_material", "spoofed_host", "contact", "target", "other",
+)
+NETWORK_TYPES = ("ipv4", "ipv6", "domain", "url", "ip_port")
+
+OPTIONAL = {"first_seen", "last_seen", "cluster", "cluster_confidence", "notes"}
+LEVELS = {"high", "medium", "low"}
+DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+HASH_RE = {"md5": r"[0-9a-f]{32}", "sha1": r"[0-9a-f]{40}", "sha256": r"[0-9a-f]{64}"}
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+SEEN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z)?$")
+
+
+def defang(value: str, type_: str) -> str:
+    if type_ in ("ipv4", "ip_port"):
+        ip, sep, port = value.partition(":")
+        return ip.rsplit(".", 1)[0] + "[.]" + ip.rsplit(".", 1)[1] + sep + port
+    if type_ == "ipv6":
+        return value.replace(":", "[:]", 1)
+    if type_ == "domain":
+        return value.replace(".", "[.]")
+    if type_ == "url":
+        scheme, rest = value.split("://", 1)
+        netloc = re.match(r"[^/?#]*", rest).group()
+        host = urlsplit(value).hostname or ""
+        kind = "ipv6" if ":" in host else "ipv4" if re.fullmatch(r"[\d.]+", host) else "domain"
+        return "hxxp" + scheme[4:] + "://" + netloc.replace(host, defang(host, kind), 1) + rest[len(netloc):]
+    return value
+
+
+def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        return list(reader.fieldnames or []), rows
+
+
+def _http_url_ok(value: str) -> bool:
+    try:
+        p = urlsplit(value)
+        return p.scheme in ("http", "https") and bool(p.hostname)
+    except ValueError:
+        return False
+
+
+def _value_problem(value: str, type_: str) -> str | None:
+    if type_ in ("ipv4", "ipv6"):
+        try:
+            ok = ipaddress.ip_address(value).version == (4 if type_ == "ipv4" else 6)
+        except ValueError:
+            ok = False
+        return None if ok else f"not a valid {type_} address"
+    if type_ == "domain":
+        return None if DOMAIN_RE.match(value) else "not a raw lowercase domain"
+    if type_ == "url":
+        host = urlsplit(value).netloc if _http_url_ok(value) else ""
+        return None if host and "[" not in host else "not a raw http(s) URL"
+    if type_ in HASH_RE:
+        return None if re.fullmatch(HASH_RE[type_], value) else f"not a lowercase {type_} hex digest"
+    if type_ == "ip_port":
+        ip, _, port = value.partition(":")
+        try:
+            ipaddress.IPv4Address(ip)
+            ok = port.isdigit() and 1 <= int(port) <= 65535
+        except ValueError:
+            ok = False
+        return None if ok else "not <ipv4>:<port>"
+    return None
+
+
+def _check_rows(header, expected, rows, label, track_clusters):
+    if header != expected:
+        return [f"{label}: header: expected {expected}, found {header}"]
+    errors: list[str] = []
+    seen: set[tuple[str, str, str]] = set()
+    clusters: dict[str, tuple[str, str]] = {}
+    for n, r in enumerate(rows, start=2):
+        def bad(col, problem):
+            errors.append(f"{label}: row {n}: {col}: {problem}")
+
+        for col in expected:
+            v = r.get(col) or ""
+            if "\n" in v or "\r" in v:
+                bad(col, "must not contain newlines")
+            if not v and col not in OPTIONAL:
+                bad(col, "required")
+        g = lambda c: r.get(c) or ""
+        if g("type") and g("type") not in TYPES:
+            bad("type", f"unknown type {g('type')!r}")
+        for c in g("cve").split(";") if g("cve") else []:
+            if not re.fullmatch(r"CVE-\d{4}-\d{4,}", c):
+                bad("cve", f"invalid CVE id {c!r}")
+        for ro in g("role").split(";") if g("role") else []:
+            if ro not in ROLES:
+                bad("role", f"unknown role {ro!r}")
+        parsed = {}
+        for c in ("first_reported", "report_date"):
+            if g(c):
+                try:
+                    if not DATE_RE.match(g(c)):
+                        raise ValueError
+                    parsed[c] = date.fromisoformat(g(c))
+                except ValueError:
+                    bad(c, "must be a valid YYYY-MM-DD date")
+        if len(parsed) == 2 and parsed["first_reported"] > parsed["report_date"]:
+            bad("first_reported", "must not be after report_date")
+        for c in ("first_seen", "last_seen"):
+            if g(c) and not SEEN_RE.match(g(c)):
+                bad(c, "must be YYYY-MM-DD or YYYY-MM-DDTHH:MM[:SS]Z")
+        if g("observation") and g("observation") not in {"first-hand", "relayed", "inferred"}:
+            bad("observation", "must be first-hand, relayed or inferred")
+        for c in ("confidence", "cluster_confidence"):
+            if g(c) and g(c) not in LEVELS:
+                bad(c, "must be high, medium or low")
+        if g("cluster") and not re.fullmatch(r"C-\d{2}", g("cluster")):
+            bad("cluster", "must look like C-NN")
+        if bool(g("cluster")) != bool(g("cluster_confidence")):
+            bad("cluster", "cluster and cluster_confidence must be set together")
+        if g("safe_to_block") and g("safe_to_block") not in {"yes", "no"}:
+            bad("safe_to_block", "must be yes or no")
+        if g("source_url") and not _http_url_ok(g("source_url")):
+            bad("source_url", "must be an http(s) URL")
+        if g("indicator") and g("type") in TYPES:
+            problem = _value_problem(g("indicator"), g("type"))
+            if problem:
+                bad("indicator", problem)
+        key = (g("indicator"), g("source_url"), g("source"))
+        if key in seen:
+            bad("indicator", "duplicate (indicator, source_url, source)")
+        seen.add(key)
+        if track_clusters:
+            pair = (g("cluster"), g("cluster_confidence"))
+            if g("indicator") in clusters and clusters[g("indicator")] != pair:
+                bad("cluster", "cluster/cluster_confidence disagree with an earlier row for this indicator")
+            clusters.setdefault(g("indicator"), pair)
+    return errors
+
+
+def check_indicators(header: list[str], rows: list[dict[str, str]], label: str = "indicators.csv") -> list[str]:
+    return _check_rows(header, INDICATOR_HEADER, rows, label, True)
+
+
+def check_bulk(header: list[str], rows: list[dict[str, str]], label: str = "indicators-bulk.csv") -> list[str]:
+    return _check_rows(header, BULK_HEADER, rows, label, False)
