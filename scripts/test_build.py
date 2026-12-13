@@ -311,6 +311,29 @@ class TestRepo(unittest.TestCase):
             csv.writer(f).writerows([build.INDICATOR_HEADER, ["192.0.2.10", "ipv4"]])
         self.assertTrue(build.check_repo(root))
 
+    def test_short_optional_cell_does_not_crash(self):
+        root = make_repo(self.d, [row(), row(indicator="192.0.2.11")])
+        lines = (root / "indicators.csv").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(lines[1].endswith(","))  # notes is the last, empty column
+        lines[1] = lines[1][:-1]  # drop the trailing notes cell entirely
+        (root / "indicators.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assertEqual(build.build(root), [])
+        self.assertEqual(build.check_repo(root), [])
+
+    def test_row_with_extra_cell_is_an_error(self):
+        root = make_repo(self.d, [row()])
+        with (root / "indicators.csv").open("a", encoding="utf-8") as f:
+            f.write(",".join(row()[c] for c in build.INDICATOR_HEADER) + ",extra\n")
+        self.assertTrue(any("extra cell" in e for e in build.check_repo(root)))
+
+    def test_row_errors_do_not_hide_other_failures(self):
+        root = make_repo(self.d, [row()], extra={"clusters/C-01-test.md": "Seen from 192.0.2.10.\n"})
+        with (root / "indicators.csv").open("a", encoding="utf-8") as f:
+            f.write(",".join(row(indicator="192.0.2.11", type="bogus")[c] for c in build.INDICATOR_HEADER) + "\n")
+        errs_ = build.check_repo(root)
+        self.assertTrue(any("unknown type" in e for e in errs_))
+        self.assertTrue(any("raw indicator '192.0.2.10'" in e for e in errs_))
+
     def test_safe_to_block_no_applies_to_the_value(self):
         root = make_repo(self.d, [row(type="domain", indicator="github.com", safe_to_block="no"),
                                   row(type="domain", indicator="github.com", safe_to_block="yes", source_url="https://vendor-b.example/r")],

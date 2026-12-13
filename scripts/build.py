@@ -57,7 +57,7 @@ def defang(value: str, type_: str) -> str:
 
 def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
+        reader = csv.DictReader(f, restval="")
         rows = list(reader)
         return list(reader.fieldnames or []), rows
 
@@ -108,6 +108,8 @@ def _check_rows(header, expected, rows, label, track_clusters):
         def bad(col, problem):
             errors.append(f"{label}: row {n}: {col}: {problem}")
 
+        if r.get(None):
+            bad("row", f"{len(r[None])} extra cell(s)")
         for col in expected:
             v = r.get(col) or ""
             if "\n" in v or "\r" in v:
@@ -262,16 +264,19 @@ def find_cluster_pages(root: Path) -> dict[str, list[str]]:
 
 
 def _load(root: Path):
-    """Return (rows, bulk_rows, errors); errors include missing files and row errors."""
-    errors, data = [], {}
-    for name, check in (("indicators.csv", check_indicators), ("indicators-bulk.csv", check_bulk)):
+    """Return (rows, bulk_rows, errors, fatal); fatal means a CSV is missing or its header is wrong."""
+    errors, data, fatal = [], {}, False
+    for name, expected, check in (("indicators.csv", INDICATOR_HEADER, check_indicators),
+                                  ("indicators-bulk.csv", BULK_HEADER, check_bulk)):
         if not (root / name).is_file():
             errors.append(f"{name}: missing")
+            fatal = True
             continue
         header, rows = read_csv(root / name)
         errors += check(header, rows, name)
+        fatal |= header != expected
         data[name] = rows
-    return data.get("indicators.csv", []), data.get("indicators-bulk.csv", []), errors
+    return data.get("indicators.csv", []), data.get("indicators-bulk.csv", []), errors, fatal
 
 
 def _render(root: Path, rows, bulk) -> str:
@@ -280,7 +285,7 @@ def _render(root: Path, rows, bulk) -> str:
 
 
 def build(root: Path) -> list[str]:
-    rows, bulk, errors = _load(root)
+    rows, bulk, errors, _ = _load(root)
     if errors:
         return errors
     (root / "indicators.md").write_text(_render(root, rows, bulk), encoding="utf-8")
@@ -302,13 +307,14 @@ def _markdown_files(root: Path):
 
 
 def check_repo(root: Path) -> list[str]:
-    rows, bulk, errors = _load(root)
-    if errors:  # the dependent checks assume well-formed rows
+    rows, bulk, errors, fatal = _load(root)
+    if fatal:  # the remaining checks need the columns
         return errors
     pages = find_cluster_pages(root)
-    md = root / "indicators.md"
-    if not md.is_file() or md.read_text(encoding="utf-8") != _render(root, rows, bulk):
-        errors.append("indicators.md: out of date, run python3 scripts/build.py")
+    if not errors:  # rendering assumes valid rows
+        md = root / "indicators.md"
+        if not md.is_file() or md.read_text(encoding="utf-8") != _render(root, rows, bulk):
+            errors.append("indicators.md: out of date, run python3 scripts/build.py")
     for cid in sorted({r["cluster"] for r in rows if r.get("cluster")} - pages.keys()):
         errors.append(f"cluster {cid}: used in indicators.csv but has no page in clusters/")
     for cid, paths in sorted(pages.items()):
