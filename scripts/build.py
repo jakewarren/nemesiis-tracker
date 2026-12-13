@@ -170,3 +170,77 @@ def check_indicators(header: list[str], rows: list[dict[str, str]], label: str =
 
 def check_bulk(header: list[str], rows: list[dict[str, str]], label: str = "indicators-bulk.csv") -> list[str]:
     return _check_rows(header, BULK_HEADER, rows, label, False)
+
+
+PATTERN_RE = re.compile(r"<[^<>]+>|\*")
+
+
+def _code(value: str) -> str:
+    return f"`` {value} ``" if "`" in value else f"`{value}`"
+
+
+def render_indicators_md(rows: list[dict[str, str]], bulk_rows: list[dict[str, str]], cluster_paths: dict[str, str]) -> str:
+    groups: dict[tuple[str, str], list[dict[str, str]]] = {}
+    for r in rows:
+        groups.setdefault((r["type"], r["indicator"]), []).append(r)
+    out = [
+        "# Indicators",
+        "",
+        "> Generated from `indicators.csv` by `scripts/build.py`. Do not edit by hand.",
+        "> All values are defanged. The raw values live in `indicators.csv`.",
+        "",
+    ]
+    if not rows:
+        out += ["No indicators yet.", ""]
+    else:
+        per_type = {t: sum(1 for k in groups if k[0] == t) for t in TYPES}
+        per_cluster: dict[str, int] = {}
+        for k, rs in groups.items():
+            for c in {r["cluster"] for r in rs if r["cluster"]}:
+                per_cluster[c] = per_cluster.get(c, 0) + 1
+        out += ["## Summary", "", "| Type | Distinct indicators |", "| --- | --- |"]
+        out += [f"| {t} | {n} |" for t, n in per_type.items() if n]
+        if per_cluster:
+            out += ["", "| Cluster | Distinct indicators |", "| --- | --- |"]
+            out += [f"| {c} | {n} |" for c, n in sorted(per_cluster.items())]
+        out.append("")
+    if bulk_rows:
+        per_source: dict[tuple[str, str], list[dict[str, str]]] = {}
+        for r in bulk_rows:
+            per_source.setdefault((r["source"], r["source_url"]), []).append(r)
+        out += ["## Bulk lists", "", "Full lists are in [indicators-bulk.csv](indicators-bulk.csv).", "",
+                "| Source | Rows | Report date |", "| --- | --- | --- |"]
+        for (src, url), rs in sorted(per_source.items()):
+            out.append(f"| [{src}]({url}) | {len(rs)} | {', '.join(sorted({r['report_date'] for r in rs}))} |")
+        out.append("")
+    for t in TYPES:
+        values = sorted(v for ty, v in groups if ty == t)
+        if not values:
+            continue
+        out += [f"## {t}", ""]
+        for v in values:
+            rs = groups[(t, v)]
+            pairs = sorted({(r["cluster"], r["cluster_confidence"]) for r in rs if r["cluster"]})
+            clusters = ", ".join(
+                (f"[{c}]({cluster_paths[c]})" if c in cluster_paths else c) + f" ({conf})" for c, conf in pairs)
+            meta = [f"type: {t}"]
+            if clusters:
+                meta.append(f"clusters: {clusters}")
+            if any(r["safe_to_block"] == "no" for r in rs):
+                meta.append("⚠ Do not block")
+            if PATTERN_RE.search(v):
+                meta.append("⚠ pattern, not a literal value")
+            out += [f"### {_code(defang(v, t))}", "", " · ".join(meta), ""]
+            for r in sorted(rs, key=lambda r: (r["first_reported"], r["source"], sorted(r.items()))):
+                parts = [f"[{r['source']}]({r['source_url']})", f"first reported {r['first_reported']}",
+                         f"report date {r['report_date']}", f"roles: {r['role'].replace(';', ', ')}",
+                         f"{r['observation']}, confidence {r['confidence']}", r["context"]]
+                if r["first_seen"]:
+                    parts.append(f"first seen {r['first_seen']}")
+                if r["last_seen"]:
+                    parts.append(f"last seen {r['last_seen']}")
+                if r["notes"]:
+                    parts.append(r["notes"])
+                out.append("- " + "; ".join(parts))
+            out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"

@@ -162,5 +162,65 @@ class TestReadCsv(unittest.TestCase):
             self.assertEqual(build.check_indicators(header, rows), [])
 
 
+
+def render(rows, bulk=(), paths=None):
+    return build.render_indicators_md(list(rows), list(bulk), paths if paths is not None else {"C-01": "clusters/C-01-test.md"})
+
+
+class TestRender(unittest.TestCase):
+    def test_empty(self):
+        out = render([])
+        self.assertIn("Do not edit by hand", out)
+        self.assertIn("No indicators yet", out)
+
+    def test_one_entry_per_indicator_with_every_source(self):
+        out = render([row(), row(source="Vendor B", source_url="https://vendor-b.example/r", context="Beacon target")])
+        self.assertEqual(out.count("### `192.0.2[.]10`"), 1)
+        self.assertIn("Vendor A", out)
+        self.assertIn("Vendor B", out)
+        self.assertIn("Beacon target", out)
+        self.assertNotIn("192.0.2.10", out)
+
+    def test_summary_counts_by_type_and_cluster(self):
+        lines = render([row(), row(indicator="192.0.2.11")]).splitlines()
+        self.assertTrue(any("ipv4" in l and "| 2 |" in l for l in lines))
+        self.assertTrue(any("C-01" in l and "| 2 |" in l for l in lines))
+
+    def test_do_not_block_marker(self):
+        self.assertIn("Do not block", render([row(type="domain", indicator="shared.example", safe_to_block="no")]))
+        self.assertNotIn("Do not block", render([row()]))
+
+    def test_conflict_note_shown(self):
+        self.assertIn("CONFLICT: Vendor B gives another path", render([row(notes="CONFLICT: Vendor B gives another path")]))
+        self.assertIn("WITHDRAWN 2026-12-14: removed by vendor", render([row(notes="WITHDRAWN 2026-12-14: removed by vendor")]))
+
+    def test_pattern_marker(self):
+        v = r"C:\ProgramData\DeviceHealth_<10hex>\project.xml"
+        self.assertIn("pattern, not a literal value", render([row(type="file_path", indicator=v)]))
+        self.assertNotIn("pattern, not a literal value", render([row()]))
+
+    def test_markdown_special_characters_render_literally(self):
+        v = r"C:\ProgramData\DeviceHealth_<10 hex>\project.xml"
+        self.assertIn("`" + v + "`", render([row(type="file_path", indicator=v)]))
+        self.assertIn("`` a`b ``", render([row(type="other", indicator="a`b")]))
+
+    def test_cluster_link_and_confidence(self):
+        self.assertIn("[C-01](clusters/C-01-test.md) (medium)", render([row()]))
+        self.assertIn("C-01 (medium)", render([row()], paths={}))
+
+    def test_sections_follow_type_order(self):
+        out = render([row(type="domain", indicator="bad.example"), row()])
+        self.assertLess(out.index("## ipv4"), out.index("## domain"))
+
+    def test_deterministic(self):
+        rows = [row(), row(indicator="192.0.2.11"), row(source="Vendor B", source_url="https://vendor-b.example/r")]
+        self.assertEqual(render(rows), render(reversed(rows)))
+
+    def test_bulk_summary_counts_per_source(self):
+        bulk = [bulk_row(indicator=f"198.51.100.{i}", source="Vendor X", source_url="https://x.example/list.csv") for i in range(3)]
+        out = render([], bulk)
+        self.assertTrue(any("Vendor X" in l and "| 3 |" in l for l in out.splitlines()))
+
+
 if __name__ == "__main__":
     unittest.main()
