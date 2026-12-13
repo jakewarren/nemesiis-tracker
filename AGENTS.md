@@ -10,7 +10,7 @@ This repository tracks public reporting on exploitation of NemesIIS (CVE-2026-14
 
 - A report URL, or a saved copy (PDF or HTML) the owner put in `sources/`. `sources/` is git-ignored and is never committed.
 - Public sources only. Everything in this repo is TLP:CLEAR.
-- A URL already present in `README.md`, `indicators.csv` or `indicators-bulk.csv` means *reprocess* mode, which is routine: edit that source's rows in place, update `report_date`, apply the material-update rule (README), and replace that source's bulk rows.
+- If the report's canonical URL (see `source_url`) matches one already in `README.md`, `indicators.csv` or `indicators-bulk.csv`, ignoring scheme, `www.` and a trailing slash, run in *reprocess* mode, which is routine: keep the existing `source_url` spelling, edit that source's rows in place, update `report_date`, apply the material-update rule (README), and replace that source's bulk rows.
 - Process the report's own attached material (IOC files, rule gists) in the same run. Do not process other reports it cites; list them under `## Cited sources not yet processed`.
 
 ## Procedure
@@ -19,7 +19,7 @@ Every step is required. Run one ingest at a time.
 
 0. **Branch.** Start from an up-to-date `main`, check for unmerged ingest branches and create `ingest/<source-slug>-<yyyymmdd>` (Git and publishing).
 1. **Read and copy the whole report**: every update, table, footnote and image, plus attached files (Reading and verbatim copies).
-2. **Extract** the resource row, indicators, detection logic, activity, TTPs and claims, keeping each claim's hedging.
+2. **Extract** the resource row, indicators, detection logic, activity, TTPs and claims, keeping each claim's hedging. Take values, timestamps, dates, signature IDs and quoted hedges from the verbatim copy, never from a summarized read.
 3. **Classify every claim** as observed (`first-hand`), `inferred` or `relayed`, and name its vantage point: victim telemetry, sensor or honeypot, sample analysis, or scan. Convert times to UTC (Style).
 4. **Write indicator rows** (Indicator rows). Check hash lengths against their type, set `safe_to_block`, and never invent or complete a value.
 5. **Merge** with existing data. An indicator already in `indicators.csv` gets a new row for this source. Apply the `notes` conventions (Style) on every affected row and on the cluster page.
@@ -41,7 +41,7 @@ Every step is required. Run one ingest at a time.
 4. markdown.new output, `curl -sL https://markdown.new/<full report URL>`, which works when a site blocks curl.
 5. The owner's copy. Ask for one when 1–4 fail.
 
-Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) and, in a Markdown copy, Markdown escapes (`nemesis\_url` is `nemesis_url`). Then confirm every value by exact match in the source's own spelling, before you refang, lowercase or rewrite placeholders. An unconfirmed value goes under `## Could not read`, not into a CSV. Under `## Checks`, report `Indicators verified against a verbatim copy: N of M`, where M counts every indicator value you found in the report and N those you confirmed.
+Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) and, in a Markdown copy, Markdown escapes (`nemesis\_url` is `nemesis_url`). Scan the copy for every indicator-shaped string (IPs, domains, URLs, hashes, paths), so a value a summary dropped is not missed. Then confirm every value by exact match in the source's own spelling, before you refang, lowercase, rewrite placeholders or reuse an existing spelling. An unconfirmed value goes under `## Could not read`, not into a CSV. Under `## Checks`, report `Indicators verified against a verbatim copy: N of M`, where M counts every indicator value found in the verbatim copy or the read, and N those you confirmed.
 
 **Attached material.** Only rows with no per-item context go to `indicators-bulk.csv`, with one `context` shared by all of that source's bulk rows. Split mixed files row by row: Huntress's IOC CSV rows with an `info` value go in `indicators.csv`. On reprocess, replace all of that source's bulk rows and list removed rows in the PR description. `source_url` is always the report URL, also for values from attached files.
 
@@ -51,13 +51,13 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 
 | Column | Rule |
 | --- | --- |
-| `indicator` | Raw value: refanged, with domains, URL schemes and hosts, and hashes lowercased. Other values keep the source's spelling, except placeholders (Style). |
+| `indicator` | Raw value: refanged, with domains, URL schemes and hosts, and hashes lowercased. Other values keep the source's spelling, except placeholders (Style). For `file_path`, `file_name`, `registry_key`, `service_name` and `scheduled_task` (case-insensitive on Windows; not `mutex`), reuse an existing row's spelling when the values differ only in case, and give the vendor's spelling in `context`. |
 | `type` | One value from the type vocabulary (Style). |
 | `cve` | CVE IDs separated by `;`, for example `CVE-2026-142748;CVE-2026-145705`. |
 | `role` | Roles from the role vocabulary (Style), separated by `;`, for example `exploit_source;payload_host`. |
 | `context` | In your own words, what this source says the value is and did, and its vantage point (victim telemetry, sensor or honeypot, sample analysis, scan). Keep the source's hedges. |
 | `source` | The publisher, spelled as in existing rows (`Huntress`, `Unit 42`, `Lupovis`). A report's first-hand and relayed sightings of one value are separate rows: `Lupovis` and `Lupovis (via r3nzsec)`. |
-| `source_url` | The report URL. Link exactly this URL in `README.md`. |
+| `source_url` | The report's canonical URL (its `rel=canonical` link if it has one), with no tracking parameters or fragment. Link exactly this URL in `README.md`. |
 | `first_reported` | The earliest report version you can show evidence for (an update note, an archived copy). Otherwise the date of the version you read, which is an upper bound. It may move earlier with evidence, never later. |
 | `report_date` | The latest report version you consulted. Update it on reprocess. |
 | `first_seen`, `last_seen` | The source's UTC time `YYYY-MM-DDTHH:MM[:SS]Z` or date `YYYY-MM-DD`, else empty. |
@@ -140,8 +140,8 @@ Capability overlaps count once however unique, and are capped at low when the ar
 
   The `--check` raw-value scan skips values marked `safe_to_block=no`, because they appear in ordinary links.
 - `safe_to_block` is judged on the exact value, so every row of an indicator carries the same answer:
-  - **`no`** when the value occurs legitimately on its own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, and parent platforms (google[.]com, github[.]com).
-  - **`yes`** otherwise, including attacker-unique hostnames and URLs on shared platforms (an aliyuncs bucket, a workers[.]dev host), with the platform named in `context`.
+  - **`no`** when the value occurs legitimately on its own: Windows binaries, standard ASP.NET folders and files, generic names, exploited legitimate pages (role `target`), security-vendor domains, spoofed Host values, parent platforms (google[.]com, github[.]com), CDN, anycast and shared-hosting IPs (including the address behind a shared-platform host), compromised legitimate domains (mark the full payload URL `yes` instead), and research scanners.
+  - **`yes`** otherwise, including attacker-unique hostnames and URLs on shared platforms (an aliyuncs bucket, a workers[.]dev host), with the platform named in `context`. If you cannot tell whether an IP is dedicated, say so in `context`, and mark it `yes` only if the source says the attacker operates it, otherwise `no`.
 - Fixed values go in the indicator set. Regexes and behaviors (custom `X-` request headers whose case varies, w3wp.exe spawning MSBuild.exe) go in detections.
 - Placeholder values use one notation, `<10hex>`, `<6hex>`, `<PID>` or `*` (for example `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), and the vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
 - `notes` conventions, on every affected row:
