@@ -138,6 +138,28 @@ class TestCheckIndicators(unittest.TestCase):
         self.assertTrue(any("row 3: cluster" in x for x in e))
         self.assertEqual(errs(row(), row(source_url="https://vendor-b.example/r")), [])
 
+    def test_safe_to_block_must_agree_across_rows(self):
+        e = errs(row(), row(source_url="https://vendor-b.example/r", safe_to_block="no"))
+        self.assertTrue(any("row 3: safe_to_block" in x for x in e))
+
+    def test_withdrawn_value_is_not_blockable(self):
+        self.assertIn("row 2: safe_to_block", errs(row(notes="WITHDRAWN 2026-12-14: corrected to 192.0.2.11"))[0])
+        self.assertEqual(errs(row(safe_to_block="no", confidence="low", notes="WITHDRAWN 2026-12-14: no longer listed")), [])
+
+    def test_first_seen_not_after_last_seen(self):
+        self.assertIn("row 2: first_seen", errs(row(first_seen="2026-12-10", last_seen="2026-12-09"))[0])
+        self.assertTrue(errs(row(first_seen="2026-12-09T05:00Z", last_seen="2026-12-09T04:30:05Z")))
+        for fs, ls in (("2026-12-09T04:30Z", "2026-12-09T04:30:05Z"), ("2026-12-09T23:00Z", "2026-12-09"),
+                       ("2026-12-09", "2026-12-09T00:01Z")):
+            with self.subTest(fs=fs, ls=ls):
+                self.assertEqual(errs(row(first_seen=fs, last_seen=ls)), [])
+
+    def test_indicator_whitespace_and_invisible_characters(self):
+        for v in (" evil.exe", "evil.exe ", "evil x.exe", "evil​x.exe", "evil\tx.exe"):
+            with self.subTest(v=repr(v)):
+                self.assertTrue(any("row 2: indicator" in e for e in errs(row(type="file_name", indicator=v))))
+        self.assertEqual(errs(row(type="command_line", indicator="cmd /c whoami")), [])
+
     def test_every_error_reported(self):
         self.assertGreaterEqual(len(errs(row(type="ip"), row(indicator="192.0.2.11", confidence="sure"))), 2)
 
@@ -320,6 +342,15 @@ class TestRepo(unittest.TestCase):
             csv.writer(f).writerows([build.INDICATOR_HEADER, ["192.0.2.10", "ipv4"]])
         self.assertTrue(build.check_repo(root))
 
+    def test_unreadable_csv_is_an_error_not_a_crash(self):
+        root = make_repo(self.d, [row()])
+        header = ",".join(build.INDICATOR_HEADER) + "\n"
+        (root / "indicators.csv").write_bytes(header.encode() + "café.exe,file_name\n".encode("cp1252"))
+        self.assertTrue(any("indicators.csv" in e for e in build.check_repo(root)))
+        (root / "indicators.csv").write_text(header + '"' + "x" * 200000 + '",other\n', encoding="utf-8")
+        self.assertTrue(any("indicators.csv" in e for e in build.check_repo(root)))
+        self.assertTrue(build.build(root))
+
     def test_short_optional_cell_does_not_crash(self):
         root = make_repo(self.d, [row(), row(indicator="192.0.2.11")])
         lines = (root / "indicators.csv").read_text(encoding="utf-8").splitlines()
@@ -345,7 +376,7 @@ class TestRepo(unittest.TestCase):
 
     def test_safe_to_block_no_applies_to_the_value(self):
         root = make_repo(self.d, [row(type="domain", indicator="github.com", safe_to_block="no"),
-                                  row(type="domain", indicator="github.com", safe_to_block="yes", source_url="https://vendor-b.example/r")],
+                                  row(type="domain", indicator="github.com", safe_to_block="no", source_url="https://vendor-b.example/r")],
                          bulk=[bulk_row(indicator="github.com", type="domain")],
                          extra={"detections.md": "see github.com/org/rules\n"})
         self.assertEqual(build.check_repo(root), [])

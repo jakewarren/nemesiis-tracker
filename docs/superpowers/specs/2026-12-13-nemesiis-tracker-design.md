@@ -3,6 +3,28 @@
 Date: 2026-12-13
 Status: approved (2026-12-13)
 
+> **AGENTS.md is authoritative where this design and AGENTS.md differ.** This document
+> records the design as approved; the playbook has moved on since, through the owner's
+> decisions and review findings.
+>
+> **Deviations since approval** (where AGENTS.md now has the rule):
+> - §6.3 placeholders: `<Nhex>`, `<Nalnum>`, `<digits>`, `<PID>`, `<any>` and `%VAR%`; a literal `*` stays literal (Style).
+> - §6.3 confidence: public offensive-tool hashes and IPs of unknown hosting are medium, dual-use admin software and every generic value low, and the lowest fitting level wins (Confidence).
+> - §6.3 safe_to_block: one answer per value on every row; IPs only for attacker infrastructure or an attacker-run function; CDN, anycast and shared hosting are generic; a `WITHDRAWN` value is `no` (Style).
+> - §6.3 cluster grading: `cluster_confidence` grades what a match on the value alone ties to the cluster; generic values carry no tag; a second cluster goes in `ALSO-LINKED:` (Clusters, Confidence).
+> - §6.3 notes: `ALSO-LINKED:`; `VARIANT:` also covers one artifact spelt at different precision; corrections and silent drops are `WITHDRAWN` (Style).
+> - §6.4 bulk lists: the shared `context` also says whether the list is fit to block (Reading and verbatim copies).
+> - §6.6 Fidelity: adds `untested (vendor says)` and `not stated`; a vendor rating or Sigma `level` is not Fidelity; derived suggestions inside vendor entries are `(our note, untested)` (Detections).
+> - §6.7 Defined by: adds `shared infrastructure`; a shared contact or server shows one operation or brand, not one operator; the Bottom line opens with a 2–4 sentence BLUF, then the scope of the grade (Clusters).
+> - §6.7 counting: victim-side, not attacker-side, markers decide a same incident; a re-compromise or one analysed artifact counts once (Analytic standards).
+> - Enrichment, not in this design: RDAP, WHOIS or ASN lookups and times decoded from X status IDs, labelled and never provenance (Analytic standards).
+> - Image-read facts, not in this design: allowed outside the CSVs, marked "(Figure N, image-read)" (Procedure step 2).
+> - §4 and §6.8 reading and verbatim copies: gist revision permalinks, Wayback raw snapshots, decoding rules and the `N of M` count (Reading and verbatim copies).
+> - §6.8 procedure: the branch is created first (step 0); step 9 also runs the unit tests (Procedure).
+> - §6.9 raw-value scan: skips values marked `safe_to_block=no`, `docs/`, `sources/` and top-level dot directories (Style).
+> - §6.9 checks added: whitespace or invisible characters in values, `safe_to_block` disagreement, `WITHDRAWN` on a blockable row, `first_seen` after `last_seen`, unreadable CSVs (`scripts/build.py`).
+> - §6.10 and §7: the build is on branch `2026-12-13-nemesiis-tracker`, which the owner fast-forwards to `main` (Git and publishing).
+
 ## 1. Intent
 
 A public GitHub repository that gives defenders one place to track exploitation of
@@ -214,8 +236,10 @@ Fixed values go in the indicator set. Placeholder paths such as
 set so that vendors' sightings group together. They use one notation (`<10hex>`,
 `<6hex>`, `<PID>`, `*`), keep the vendor's own spelling in `context`, and are marked
 "pattern, not a literal value" in `indicators.md`. Regexes and behavior patterns go on
-the detections page. Examples are custom `X-` request headers (case varies:
-`X-ATOUXL`, `X-Ejqtgq`) and w3wp.exe spawning MSBuild.exe.
+the detections page. Examples are a random custom `X-` request header carrying a
+payload URL (case varies: `X-ATOUXL`, `X-Ejqtgq`) and w3wp.exe spawning MSBuild.exe.
+A per-run custom header name may also be an `http_header` row for retro-hunting, with
+`context` saying so.
 
 ### 6.4 indicators-bulk.csv
 Columns: `indicator,type,cve,role,context,source,source_url,report_date`. `context` is

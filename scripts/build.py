@@ -33,6 +33,7 @@ DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.
 HASH_RE = {"md5": r"[0-9a-f]{32}", "sha1": r"[0-9a-f]{40}", "sha256": r"[0-9a-f]{64}"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEEN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z)?$")
+WITHDRAWN_RE = re.compile(r"(?:^|; )WITHDRAWN\b")
 
 
 def defang(value: str, type_: str) -> str:
@@ -53,6 +54,10 @@ def defang(value: str, type_: str) -> str:
         kind = "ipv6" if ":" in host else "ipv4" if re.fullmatch(r"[\d.]+", host) else "domain"
         return "hxxp" + scheme[4:] + "://" + netloc.replace(host, defang(host, kind), 1) + rest[len(netloc):]
     return value
+
+
+def _seen_key(value: str) -> tuple[str, str]:
+    return value[:10], (value[11:-1] + ":00")[:8]  # HH:MM and HH:MM:SS compare alike
 
 
 def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -104,6 +109,7 @@ def _check_rows(header, expected, rows, label, track_clusters):
     errors: list[str] = []
     seen: set[tuple[str, str, str]] = set()
     clusters: dict[str, tuple[str, str]] = {}
+    blockable: dict[str, str] = {}
     for n, r in enumerate(rows, start=2):
         def bad(col, problem):
             errors.append(f"{label}: row {n}: {col}: {problem}")
@@ -139,6 +145,11 @@ def _check_rows(header, expected, rows, label, track_clusters):
         for c in ("first_seen", "last_seen"):
             if g(c) and not SEEN_RE.match(g(c)):
                 bad(c, "must be YYYY-MM-DD or YYYY-MM-DDTHH:MM[:SS]Z")
+        if SEEN_RE.match(g("first_seen")) and SEEN_RE.match(g("last_seen")):
+            # compare times only when both have one; a bare date covers the whole day
+            k = 2 if "T" in g("first_seen") and "T" in g("last_seen") else 1
+            if _seen_key(g("first_seen"))[:k] > _seen_key(g("last_seen"))[:k]:
+                bad("first_seen", "must not be after last_seen")
         if g("observation") and g("observation") not in {"first-hand", "relayed", "inferred"}:
             bad("observation", "must be first-hand, relayed or inferred")
         for c in ("confidence", "cluster_confidence"):
@@ -150,8 +161,12 @@ def _check_rows(header, expected, rows, label, track_clusters):
             bad("cluster", "cluster and cluster_confidence must be set together")
         if g("safe_to_block") and g("safe_to_block") not in {"yes", "no"}:
             bad("safe_to_block", "must be yes or no")
+        if g("safe_to_block") == "yes" and WITHDRAWN_RE.search(g("notes")):
+            bad("safe_to_block", "must be no on a WITHDRAWN row")
         if g("source_url") and not _http_url_ok(g("source_url")):
             bad("source_url", "must be an http(s) URL")
+        if g("indicator") != g("indicator").strip() or not g("indicator").isprintable():
+            bad("indicator", "leading/trailing whitespace or an invisible or control character")
         if g("indicator") and g("type") in TYPES:
             problem = _value_problem(g("indicator"), g("type"))
             if problem:
@@ -165,6 +180,9 @@ def _check_rows(header, expected, rows, label, track_clusters):
             if g("indicator") in clusters and clusters[g("indicator")] != pair:
                 bad("cluster", "cluster/cluster_confidence disagree with an earlier row for this indicator")
             clusters.setdefault(g("indicator"), pair)
+            if g("indicator") in blockable and blockable[g("indicator")] != g("safe_to_block"):
+                bad("safe_to_block", "disagrees with an earlier row for this indicator")
+            blockable.setdefault(g("indicator"), g("safe_to_block"))
     return errors
 
 
@@ -274,7 +292,12 @@ def _load(root: Path):
             errors.append(f"{name}: missing")
             fatal = True
             continue
-        header, rows = read_csv(root / name)
+        try:
+            header, rows = read_csv(root / name)
+        except (csv.Error, UnicodeDecodeError) as e:
+            errors.append(f"{name}: cannot read (save it as UTF-8 CSV): {e}")
+            fatal = True
+            continue
         errors += check(header, rows, name)
         fatal |= header != expected
         data[name] = rows

@@ -4,7 +4,7 @@
 
 ## Bottom line
 
-_Two to four sentences._
+_BLUF (2–4 sentences), then the scope of the grade: which activity it covers._
 
 - **Evidence base:** N independent observations
 - **Defined by:** same operator | same kit | shared infrastructure
