@@ -19,8 +19,8 @@ Every step is required. Run one ingest at a time.
 
 0. **Branch.** Start from an up-to-date `main`, check for unmerged ingest branches and create `ingest/<source-slug>-<yyyymmdd>` (Git and publishing).
 1. **Read and copy the whole report**: every update, table, footnote and image, plus attached files (Reading and verbatim copies).
-2. **Extract** the resource row, indicators, detection logic, activity, TTPs and claims, keeping each claim's hedging. Take values, timestamps, dates, signature IDs and quoted hedges from the verbatim copy, never from a summarized read.
-3. **Classify every claim** as observed (`first-hand`), `inferred` or `relayed`, and name its vantage point (see `context`). Convert times to UTC (Style).
+2. **Extract** the resource row, indicators, detection logic, activity, TTPs and claims, keeping each claim's hedging. Take values, timestamps, dates, signature IDs and quoted hedges from the verbatim copy, never from a summarized read. Exception: a non-indicator fact legible only in an image (a time, a count, a hosting label) may go in cluster timelines, attack chains and detection entries, never in a CSV, marked "(Figure N, image-read)" and no more precise than is legible. Give its timezone only if the figure, caption or alt text states one; otherwise write "timezone not stated" and no `Z`.
+3. **Classify every claim** as observed (`first-hand`), `inferred` or `relayed`, and name its vantage point (see `context`). Convert times with a known timezone to UTC (Style).
 4. **Write indicator rows** (Indicator rows). Check hash lengths against their type and set `safe_to_block`.
 5. **Merge** with existing data. An indicator already in `indicators.csv` gets a new row for this source. Apply the `notes` conventions (Style) on every affected row and on the cluster page.
 6. **Cluster** the activity (Clusters, Confidence).
@@ -66,7 +66,7 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 | `confidence` | `high`, `medium` or `low` (Confidence). |
 | `cluster`, `cluster_confidence` | Both empty, or `C-NN` plus `high`, `medium` or `low` (Confidence). Identical on every row of an indicator. A generic value (Style) leaves both empty and names the cluster in `context`. |
 | `safe_to_block` | `yes` or `no` (Style). |
-| `notes` | `CONFLICT:`, `VARIANT:`, `SAME-EVENT?:` or `WITHDRAWN` notes (Style), separated by `; `. |
+| `notes` | `CONFLICT:`, `VARIANT:`, `SAME-EVENT?:`, `ALSO-LINKED:` or `WITHDRAWN` notes (Style), separated by `; `. |
 
 `context` and `notes` are rendered into `indicators.md`: defang any indicator value in them, and put paths, placeholders and vendor spellings in backticks. `indicators-bulk.csv` has the columns `indicator,type,cve,role,context,source,source_url,report_date`, with the same rules.
 
@@ -76,7 +76,7 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 - Create a cluster when activity is tied together by at least one concrete technical overlap: shared infrastructure, payload, tooling or a unique artifact. One source is enough. Copy `templates/cluster.md` to `clusters/C-NN-<slug>.md` (Style). A cluster whose overlap rests on generic values may have no tagged indicator rows; its page says so under Infrastructure or Indicators and detections.
 - `cluster_confidence` high or medium makes the activity a member. A low link with an articulable overlap with one specific cluster goes under that cluster's `## Possibly related`, with its evidence and confidence, and its non-generic rows carry the `C-NN` with `low`. Activity with no such overlap and no internal overlap of its own goes in the Unclustered activity table in `clusters/README.md` with the reason, and its rows leave `cluster` empty. An indicator that links to two clusters, or to one cluster at two levels, takes the strongest link on all its rows and records the other as `ALSO-LINKED:` in `notes`.
 - Never merge or rename a cluster silently: call it out under `## Cluster decisions` in the PR description.
-- Keep the `clusters/README.md` table current. On every cluster page you touch, bring every section up to date, including Last updated and the Evidence base. A page's Cluster confidence grades its Bottom line claim on the `cluster_confidence` scale. Defined by is `same operator`, `same kit`, or `shared infrastructure` (activity tied by delivery or C2 infrastructure where one operator is not shown).
+- Keep the `clusters/README.md` table current. On every cluster page you touch, bring every section up to date, including Last updated and the Evidence base. A page's Cluster confidence grades its Bottom line claim on the `cluster_confidence` scale, and the Bottom line says which activity that grade covers. Defined by is `same operator`, `same kit`, or `shared infrastructure` (activity tied by delivery, C2 or extortion infrastructure where one operator is not shown). A shared extortion contact, ransom note, leak site or payload/C2 server shows one operation or brand, not one operator: under an affiliate or RaaS model these belong to the brand. `same operator` needs evidence that one set of people ran the intrusions: hands-on tradecraft beyond the kit, or infrastructure shown exclusive to the intrusions rather than to the brand. When the cluster is a ransomware family or brand, Main alternative names the affiliate model.
 
 ### Detections
 
@@ -105,11 +105,11 @@ Indicator `confidence` measures how much a match on **this exact value alone** i
 
 When more than one level fits, use the lowest. A row's confidence reflects only its own source. A VARIANT never lowers it.
 
-`cluster_confidence` is our judgment, identical on every row of an indicator. Classify each overlap as one of three kinds:
+`cluster_confidence` is our judgment, identical on every row of an indicator. It grades that indicator's own link to the cluster, from the evidence that ties its activity there: an incident tied only by capability keeps its lower grade even inside a high cluster. Classify each overlap as one of three kinds:
 
 - **capability:** the kit, loader, staging names, request template or encryptor.
 - **infrastructure:** attacker-controlled infrastructure in an overlapping time window.
-- **operator:** an extortion contact, keys, or a hands-on-keyboard sequence.
+- **operator:** an extortion contact, keys, or a hands-on-keyboard sequence. This grades the link; it does not by itself make the cluster `same operator` (Clusters).
 
 Capability overlaps count once however unique, and are capped at low when the artifact was public before the activity. A shared victim is never an overlap.
 
@@ -120,7 +120,7 @@ Capability overlaps count once however unique, and are capped at low when the ar
 ## Analytic standards
 
 - Keep observed, inferred and relayed claims separate, in `observation` and in prose ("Unit 42 observed", "Lupovis relays r3nzsec").
-- Corroboration counts independent observations (different intrusions or vantage points), not reports. Before counting a match, check for same-incident markers (victim type, date, IPs, paths). If two reports may describe one incident, write `SAME-EVENT?: <other source>` in `notes` on the affected rows of both sources and in the cluster Timeline. Unit 42's Sorry case and the r3nzsec Exchange case relayed by Lupovis are the known example.
+- Corroboration and the Evidence base count independent observations (distinct victims or vantage points), not reports. A re-compromise of the same victim is one observation, and several overlaps taken from one analysed artifact (one sample's configuration) are one observation, though they may be different kinds. Before counting a match, check for same-incident markers (victim type, date, IPs, paths). If two reports may describe one incident, write `SAME-EVENT?: <other source>` in `notes` on the affected rows of both sources and in the cluster Timeline. Unit 42's Sorry case and the r3nzsec Exchange case relayed by Lupovis are the known example.
 - Carry vendor hedges ("our reading", "likely", "going by the code") through to confidence, and never raise a source's certainty. The only enrichment beyond the source is an RDAP, WHOIS or ASN hosting lookup, labelled in `context` as `our lookup (<tool>, YYYY-MM-DD)`. It is never provenance and never raises confidence on its own.
 - Attribute to an actor only as strongly as the source does, and say whose attribution it is. A malware family match such as Sorry is not an actor.
 - Prefer "not reported" to a guess, and never invent or complete a value.
@@ -129,7 +129,7 @@ Capability overlaps count once however unique, and are capped at low when the ar
 
 ## Style
 
-- Dates are ISO `YYYY-MM-DD`. Times are UTC, `YYYY-MM-DDTHH:MM[:SS]Z`. Convert vendor-local times, for example Huntress's "12/9 11pm ET" is `2026-12-10T04:00Z`.
+- Dates are ISO `YYYY-MM-DD`. Times are UTC, `YYYY-MM-DDTHH:MM[:SS]Z`, except image-read times with no stated timezone (step 2). Convert vendor-local times, for example Huntress's "12/9 11pm ET" is `2026-12-10T04:00Z`.
 - The `indicator` column of both CSVs holds raw values. Everywhere else (Markdown, `context`, `notes`, PR descriptions) defang every indicator value. Links to sources stay live.
   - IPv4: last dot only, `192.0.2[.]10`. IP:port: defang the IP part, `192.0.2[.]10:8080`.
   - IPv6: first colon only, `2001[:]db8::1`.
@@ -146,7 +146,7 @@ Capability overlaps count once however unique, and are capped at low when the ar
 - Placeholders use one scheme: `<Nhex>` (for example `<10hex>` in `C:\ProgramData\DeviceHealth_<10hex>\project.xml`), `<Nalnum>` for a fixed-length alphanumeric token (a vendor's `[a-z0-9]{6}` is `<6alnum>`), `<digits>`, `<PID>`, and `<any>` only for an unbounded wildcard. Windows environment variables are written as Windows writes them (`%TEMP%`, `%APPDATA%`) and count as placeholders. A literal `*` in a real value (a findstr command line) stays literal. The vendor's spelling goes in `context`: Huntress's `[PID]` becomes `<PID>`.
 - `notes` conventions, on every affected row:
   - `CONFLICT: <what disagrees, with whom>`, only for claims about one fact that exclude each other, including two statements in one report. A value that changed between versions of an artifact is a VARIANT, unless the source corrects an error: then the old value gets `WITHDRAWN <date>: corrected to <new>` and the new value its own row.
-  - `VARIANT: <other value, source, likely reason>`, for values that can both be true (for example the SystemTemp and Temp staging paths).
+  - `VARIANT: <other value, source, likely reason>`, for values that can both be true (for example the SystemTemp and Temp staging paths), and for one artifact that sources spell at different precision (`D<10hex>` and `D<any>`): each source keeps its own row and spelling, in our placeholder notation.
   - `SAME-EVENT?: <other source>`.
   - `ALSO-LINKED: <C-NN> <level> — <why>` for the second link that the one-pair rule (Clusters) moves out of `cluster`.
   - `WITHDRAWN <date>: …` when the source withdraws the value. The row is kept.
