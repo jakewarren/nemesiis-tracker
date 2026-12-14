@@ -15,7 +15,7 @@ The high grade covers Field Effect's Variant D activity, the 149.104.111[.]71 va
   - Field Effect: at least 1, its own victim telemetry of the Variant D command ("in some cases"; count not given), plus its own retrieval and analysis of `x` and `nw.exe`. Field Effect has not seen `nw.exe` run on monitored servers.
   - Huntress: at least 2, the Stratum-relay incident (Update #2) and the R2-dropper incidents ("a subset of customers", Update #3).
 
-  Huntress's IOC listing of the 149.104.111[.]71 chain gives no vantage and may come from one of these incidents, so it is not counted separately. Field Effect's relay of the Stratum relay (Update 4, "researchers") matches Huntress's wording and is not counted (`SAME-EVENT?`). The configuration values (C2, pool host, URL paths) come from one analysed sample and count as one observation.
+  Huntress's IOC listing of the 149.104.111[.]71 chain gives no vantage and may come from one of these incidents, so it is not counted separately. Field Effect's relay of the Stratum relay (Update 4, "researchers") matches Huntress's wording and is not counted (`SAME-EVENT?`). The configuration values (C2, pool host, URL paths) come from one analysed sample and count as one observation. Sophos's IOC CSV lists hxxp://149.104.111[.]71/x, hxxp://149.104.111[.]71/nw.exe, hxxp://888317[.]xyz, the MoneroOcean pool and Field Effect's Variant D command ("From Sophos telemetry"), with no date, victim or hash, so it cannot be shown to be a further incident and is not counted.
 - **Defined by:** shared infrastructure
 - **Main alternative:** TDGate is a tool used by more than one actor, and td-pool-01[.]f1push-eino[.]workers[.]dev is its shared back end. Unit 42 says TDGate's delivery infrastructure reached Linux servers before NemesIIS was disclosed, so the tool predates this campaign. The R2 dropper and the 149.104.111[.]71 chain could then be different users of the same tool, and the cluster would describe shared tooling infrastructure, not one operation. A lesser alternative for the Stratum relay is that a different Rust miner happened to use the same masquerade name and argument; a hash from Huntress would settle it.
 
@@ -26,6 +26,7 @@ _How each source names this activity._
 | Source | Name or label used | Link |
 | --- | --- | --- |
 | Field Effect | "Variant D: Remote payload download and execution"; the payload is "the TDGate remote access trojan", identified by hash against Blackpoint Cyber's published sample | [Field Effect, Update 1 and Update 6](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748) |
+| Sophos | No name: the 149.104.111[.]71 URLs, the Variant D command, a bare hxxp://888317[.]xyz and gulf[.]moneroocean[.]stream in its IOC CSV | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
 | Huntress | No family name: script `x` and `nw.exe` from 149.104.111[.]71 (IOC table); a "Rust-based Stratum relay" (Update #2); a "Rust miner dropper" `agent-windows-stable` (Update #3) | [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) |
 
 ## Timeline (UTC)
@@ -38,6 +39,7 @@ _Dated events in time order._
 | 2026-12-09 | Huntress Update #2 reports the Rust Stratum relay `C:\Windows\Temp\svchost.exe --bypass` with `nm-helper.exe`, mining to MoneroOcean, as a second mining operation | Huntress | ✔ observed (victim telemetry) |
 | 2026-12-09 to 2026-12-10 | Huntress Update #3 reports the Rust miner dropper from a Cloudflare R2 bucket, pool host td-pool-01[.]f1push-eino[.]workers[.]dev, on a subset of customers | Huntress | ✔ observed (victim telemetry) |
 | by 2026-12-10 | Huntress's IOC table and CSV list `x` and `nw.exe` from 149.104.111[.]71 with their hashes | Huntress | publication (vantage not stated) |
+| 2026-12-10 to 2026-12-11 | Sophos's IOC CSV lists hxxp://149.104.111[.]71/x and hxxp://888317[.]xyz (2026-12-10), then the Variant D command, hxxp://149.104.111[.]71/nw.exe and the pool (2026-12-11) | Sophos | publication ("From Sophos telemetry"; no date or activity) |
 | by 2026-12-10T06:00Z | Field Effect retrieves `x` and `nw.exe` (Update 6): `nw.exe` matches Blackpoint Cyber's TDGate sample and embeds 888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev and the MoneroOcean pool; Field Effect ties it to the Stratum relay | Field Effect | ✔ observed (sample analysis) |
 
 ## Attack chain
@@ -60,18 +62,18 @@ _Defanged indicators only._
 
 | Indicator (defanged) | Role | Hosting | First–last seen | Sources |
 | --- | --- | --- | --- | --- |
-| 149.104.111[.]71 | payload_host; c2 (victim report) | not stated | not reported (first reported 2026-12-09) | Field Effect, Huntress |
-| hxxp://149.104.111[.]71/x, hxxp://149.104.111[.]71/nw.exe | download_url | same server | not reported | Field Effect, Huntress |
+| 149.104.111[.]71 | payload_host; c2 (victim report) | not stated | not reported (first reported 2026-12-09) | Field Effect, Huntress, Sophos |
+| hxxp://149.104.111[.]71/x, hxxp://149.104.111[.]71/nw.exe | download_url | same server | not reported | Field Effect, Huntress, Sophos |
 | hxxp://149.104.111[.]71/hit?h=`<computer name>`&u=`<user name>` | c2 | same server | not reported | Field Effect |
-| 888317[.]xyz (port 443) | c2 (TDGate) | not stated | not reported (first reported 2026-12-10) | Field Effect (sample; Blackpoint Cyber per Field Effect) |
+| 888317[.]xyz (port 443) | c2 (TDGate) | not stated | not reported (first reported 2026-12-10) | Field Effect (sample; Blackpoint Cyber per Field Effect); Sophos (as hxxp://888317[.]xyz) |
 | td-pool-01[.]f1push-eino[.]workers[.]dev | c2 (configuration, per Field Effect) and mining_pool (path `/pool`, per Huntress) | Cloudflare Workers (shared platform; the host is attacker-specific) | not reported | Field Effect, Huntress |
 | `/Q1fc8a9OCb7AsC6f/wsTunnel`, `/Q1fc8a9OCb7AsC6f/poolGate` | URL paths in `nw.exe` | host not stated | not reported | Field Effect |
 | pub-9156483da38d45109355f96a7ae12cc1[.]r2[.]dev | payload_host (R2 dropper, medium) | Cloudflare R2 (shared platform; the bucket is attacker-specific) | not reported | Huntress |
-| gulf[.]moneroocean[.]stream (port 443) | mining_pool | public pool, not attacker infrastructure | not reported | Field Effect |
+| gulf[.]moneroocean[.]stream (port 443) | mining_pool | public pool, not attacker infrastructure | not reported | Field Effect, Sophos |
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): the 149.104.111[.]71 chain, the two hashes, `%TEMP%\svchost.exe --bypass` / `C:\Windows\Temp\svchost.exe --bypass`, and the `nw.exe` configuration values (888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev, the two URL paths) are tagged C-05 high. The R2 dropper's bucket URLs and hash and `nm-helper.exe` are C-05 medium. `C:\Windows\Temp\svchost.exe` alone is C-05 low, because the same path is used by other activity (the Base64-fragment upload, unclustered). `nw.exe`, MoneroOcean and gulf[.]moneroocean[.]stream are generic and untagged.
+- [indicators.md](../indicators.md): the 149.104.111[.]71 chain, the two hashes, `%TEMP%\svchost.exe --bypass` / `C:\Windows\Temp\svchost.exe --bypass`, and the `nw.exe` configuration values (888317[.]xyz and Sophos's hxxp://888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev, the two URL paths) are tagged C-05 high. The R2 dropper's bucket URLs and hash and `nm-helper.exe` are C-05 medium. `C:\Windows\Temp\svchost.exe` alone is C-05 low, because the same path is used by other activity (the Base64-fragment upload, unclustered). `nw.exe`, MoneroOcean and gulf[.]moneroocean[.]stream are generic and untagged.
 - [detections.md](../detections.md): [D-20](../detections.md#d-20-tdgate-loader-powershell-from-the-iis-worker-and-svchostexe-outside-system32) (the loader command and the `svchost.exe` masquerade); [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) for `w3wp.exe` starting PowerShell.
 
 ## Discrepancies and variants
@@ -99,6 +101,7 @@ _Low-confidence links that do not make the activity a member._
 - **The Base64-fragment upload:** Field Effect saw three fragment files joined into `svchost.exe` in the temporary directory and run, but has not confirmed whether that file is TDGate. A hash of the joined file would decide whether it belongs here (see [clusters/README.md](README.md#unclustered-activity)).
 - **The R2 dropper's relation to `nw.exe`:** the files differ (`9b37d451…` and `f004643f…`). Whether `agent-windows-stable` is another TDGate build, and whether "td-agent" (Unit 42's other name for TDGate) relates to its `agent-windows` naming, is not reported.
 - **Who runs TDGate:** no vendor names an actor. Blackpoint Cyber's report, which Field Effect cites by name without a link, is not processed and may say more.
+- **Sophos's 149.104.111[.]81 files:** Sophos's IOC CSV lists hxxp://149.104.111[.]81/nw.exe ("Staging payload", 2026-12-10) and hxxp://149.104.111[.]81/nw2.exe (2026-12-11) with no hash. A generic file name on a neighbouring address is not an overlap under our cluster rules, so they are unclustered; a hash matching `f004643f…` would make them members.
 - **Execution of `nw.exe` after Variant D:** Field Effect has not seen the second stage run on monitored servers; Huntress's Stratum relay sighting is the only report of it running, and that tie is capability only.
 
 ## Sources
@@ -106,3 +109,4 @@ _Low-confidence links that do not make the activity a member._
 - [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 1 (2026-12-09), Update 4 (relay of researchers, 2026-12-10), Update 6 (payload analysis, 2026-12-10), Variant D section and IOC table
 - [Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), Updates #2 and #3, IOC table, and [IOC CSV, commit 26d6787](https://github.com/huntresslabs/threat-intel/blob/26d6787bc08e430548d4a60cf22d23440989c714/2026/2026-12/20261210_IoC_NemesIIS.csv)
 - [Unit 42: NemesIIS](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (TDGate, Possibly related only)
+- [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10 and 2026-12-11)

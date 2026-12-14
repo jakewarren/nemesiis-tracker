@@ -66,7 +66,7 @@ None yet.
 
 ## Open questions and intelligence gaps
 
-- **Hash and sample:** no hash of `m15.dll` is published, so matching rests on a short file name.
+- **Hash and sample:** Huntress publishes no hash of `m15.dll`, so matching rests on a short file name. Sophos's IOC CSV (2026-12-10) lists SHA-1 `4ca0df84026a98d1b6dd9cd33d95a956d5a6da2b` for a file it calls only `m15.dll`; a file name alone is not an overlap under our cluster rules, so that row is unclustered. A Huntress hash would settle it.
 - **Entry vector and delivery:** whether NemesIIS was the entry point, and what the "sessions" carrying the chunks were (HTTP requests, webshell calls), is not reported.
 - **Date and scale:** the date of the 17:16–19:15 UTC window and the number of organisations are not stated.
 - **Key use:** whether the stolen keys were exfiltrated or used to forge ViewState is not reported.
@@ -75,3 +75,4 @@ None yet.
 ## Sources
 
 - [Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), Update #3 (2026-12-09, 11pm ET) and IOC table
+- [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10), for the unclustered `m15.dll` hash in Open questions

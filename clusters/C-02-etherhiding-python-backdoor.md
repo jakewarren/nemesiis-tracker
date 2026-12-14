@@ -1,6 +1,6 @@
 # C-02: EtherHiding Python backdoor
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-13
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
 
 ## Bottom line
 
@@ -48,7 +48,7 @@ None reported: Huntress publishes no smart-contract address, C2 address or hash 
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): 4 values carry C-02: `%TEMP%\EdgeComponentStaging\`, `%Startup%\MicrosoftEdgeUpdate.cmd`, `<8hex>_svc.cmd` and `MicrosoftEdgeUpdateTask<4hex>`.
+- [indicators.md](../indicators.md): 4 values carry C-02: `%TEMP%\EdgeComponentStaging\`, `%Startup%\MicrosoftEdgeUpdate.cmd`, `<8hex>_svc.cmd` and `MicrosoftEdgeUpdateTask<4hex>`. Sophos's Python second stage of `1.ps1` and its build ID, contract and wallet are [C-07](C-07-nemesiis-end-toolset.md) medium and carry `ALSO-LINKED: C-02 low` (Possibly related, below).
 - [detections.md](../detections.md): [D-05](../detections.md#d-05-encoded-powershell-launches-an-embedded-python-from-edgecomponentstaging-etherhiding-backdoor).
 
 ## Discrepancies and variants
@@ -63,11 +63,12 @@ _Low-confidence links that do not make the activity a member._
 
 | Activity | Evidence | Confidence | Sources |
 | --- | --- | --- | --- |
+| Sophos's IOC CSV: a Python second stage (`e4df7b41…`) fetched by `1.ps1` from 45.86.68[.]64 ([C-07](C-07-nemesiis-end-toolset.md)), listed with a build ID, an Ethereum contract (`0xe2204a0869ace9db931fb79730ae9fa867a67de8`) and an ETH wallet | Python plus an Ethereum contract matches the technique Huntress describes, but Huntress publishes no contract, hash or delivery chain to compare, and EtherHiding is a published technique: technique only. A contract match with Huntress's sample would make this a member | low | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
 | Miner campaigns that persisted with "scheduled tasks disguised as Microsoft Edge updates" (Update #7) | Edge-themed scheduled tasks only; Huntress gives no task names, so they cannot be compared with `MicrosoftEdgeUpdateTask<4hex>` | low | [Huntress, Update #7](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) |
 
 ## Open questions and intelligence gaps
 
-- **Infrastructure:** the smart-contract address, the chain and the C2 it returns are not reported. Any of them would allow network detection and an infrastructure overlap with other reporting.
+- **Infrastructure:** the smart-contract address, the chain and the C2 it returns are not reported by Huntress; Sophos's contract from the `1.ps1` second stage (Possibly related) is the only candidate. Any of them would allow network detection and an infrastructure overlap with other reporting.
 - **Samples:** no hash of the script, the interpreter bundle or the persistence files is published.
 - **Operator and scale:** the number of organisations, the activity dates and whether one operator runs the kit are not reported.
 - **Delivery:** what the encoded PowerShell downloaded, and from where, is not reported.
@@ -76,3 +77,4 @@ _Low-confidence links that do not make the activity a member._
 ## Sources
 
 - [Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), Update #4 (2026-12-10), Update #7 (2026-12-11) and IOC table
+- [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10), for the Possibly related second stage

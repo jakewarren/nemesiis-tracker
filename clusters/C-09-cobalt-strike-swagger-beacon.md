@@ -8,7 +8,7 @@ We assess that the Cobalt Strike deployments Rapid7 saw after NemesIIS exploitat
 
 The medium grade covers the PowerShell downloads from 38.33.137[.]165 and the beacon they install. One infrastructure overlap ties them: the same payload and C2 server. That overlap rests on our reading that Rapid7's single sample command and single beacon configuration stand for every environment it mentions; Rapid7 gives no count and no times. One operator is not shown.
 
-- **Evidence base:** probably 2 or more independent observations, all from Rapid7's telemetry of impacted customers ("some environments"; Rapid7 gives no count). Rapid7 acquired and analysed one loader, one second stage and one beacon configuration, which count as one observation.
+- **Evidence base:** probably 2 or more independent observations, all from Rapid7's telemetry of impacted customers ("some environments"; Rapid7 gives no count). Rapid7 acquired and analysed one loader, one second stage and one beacon configuration, which count as one observation. Sophos's IOC CSV (2026-12-11) lists the `Wmdrb` URL and its SHA-256 as "From Sophos telemetry", beside 16 addresses very likely copied from Rapid7, uncorrected typo included (our reading); it may be relaying Rapid7, so it is not counted as independent corroboration.
 - **Defined by:** shared infrastructure
 - **Main alternative:** each environment had a different server, and Rapid7 published one example. The cluster would then be one intrusion, not a delivery chain across environments. Cobalt Strike is also widely used, often in cracked copies: a match on the tool or its general behaviour says nothing about who ran it.
 
@@ -18,6 +18,7 @@ _How each source names this activity._
 
 | Source | Name or label used | Link |
 | --- | --- | --- |
+| Sophos | No name: the `Wmdrb` URL and SHA-256 in its IOC CSV, "From Sophos telemetry" | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
 | Rapid7 | "Cobalt Strike deployment" by "the threat actor" | [Rapid7, Rapid7 observed exploitation and Indicators of compromise](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/) |
 
 ## Timeline (UTC)
@@ -27,6 +28,7 @@ _Dated events in time order._
 | Time (UTC) | Event | Source | Observation |
 | --- | --- | --- | --- |
 | by 2026-12-09T20:22Z | Rapid7 adds its observed exploitation and IOC sections, including the Cobalt Strike deployment (update dated 2026-12-09; the page metadata records a change at 20:22Z, and the archived copy of 2026-12-10T03:22Z shows the sections). Times of the deployments themselves are not reported | Rapid7 | ✔ observed (customer telemetry) |
+| 2026-12-11 | Sophos's IOC CSV adds the `Wmdrb` URL and SHA-256, beside Rapid7's original 16 source addresses (possibly relayed from Rapid7, our reading; SAME-EVENT?: Rapid7) | Sophos | publication ("From Sophos telemetry") |
 
 ## Attack chain
 
@@ -47,12 +49,12 @@ _Defanged indicators only._
 | Indicator (defanged) | Role | Hosting | First–last seen | Sources |
 | --- | --- | --- | --- | --- |
 | 38.33.137[.]165 | payload_host; c2 | not stated | not reported (first reported 2026-12-09) | Rapid7 |
-| hxxp://38.33.137[.]165:30858/Wmdrb | download_url | same host | not reported | Rapid7 |
+| hxxp://38.33.137[.]165:30858/Wmdrb | download_url | same host | not reported | Rapid7; Sophos (possibly relayed) |
 | 38.33.137[.]165:21053 | c2 (beacon) | same host | not reported | Rapid7 |
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): 38.33.137[.]165, its port 21053, the `Wmdrb` URL and its three hashes, the two `/Swagger/` URIs, the cookie name and the POST parameter are C-09 medium. The beacon's user agent, its license ID (watermark) `987654321` and its two spawn-to processes are generic (low, not to block) and untagged.
+- [indicators.md](../indicators.md): 38.33.137[.]165, its port 21053, the `Wmdrb` URL and its three hashes (the URL and SHA-256 also from Sophos), the two `/Swagger/` URIs, the cookie name and the POST parameter are C-09 medium. The beacon's user agent, its license ID (watermark) `987654321` and its two spawn-to processes are generic (low, not to block) and untagged.
 - [detections.md](../detections.md): [D-23](../detections.md#d-23-cobalt-strike-beacon-with-swagger-uris-to-38331371165) (the beacon's network profile), [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (PowerShell `Net.WebClient` `DownloadString` with `IEX` under `w3wp.exe`).
 
 ## Discrepancies and variants
@@ -73,6 +75,7 @@ None. Field Effect (Update 3, 2026-12-09T23:40Z) relays unnamed vendors on Cobal
 ## Open questions and intelligence gaps
 
 - **Scale and timing:** how many environments, and when; Rapid7 gives neither.
+- **Whether Sophos saw this server itself:** Sophos lists the URL and hash with no date or description; if it is relaying Rapid7, there is still one vantage point.
 - **Exploit source:** which of Rapid7's 20 listed source addresses, if any, preceded the PowerShell download; Rapid7 does not tie them together.
 - **Second stage:** Rapid7 publishes no hash of the second-stage shellcode runner or of the beacon.
 - **Follow-on activity:** Rapid7 reports nothing done through the beacon.
@@ -80,3 +83,4 @@ None. Field Effect (Update 3, 2026-12-09T23:40Z) relays unnamed vendors on Cobal
 ## Sources
 
 - [Rapid7: NemesIIS (CVE-2026-142748): Critical Unauthenticated Remote Code Execution In Microsoft .NET Framework](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/), Rapid7 observed exploitation (Cobalt Strike deployment) and Indicators of compromise (Cobalt Strike config, File hashes), added in the update of 2026-12-09
+- [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-11), possibly relaying Rapid7
