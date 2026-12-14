@@ -8,7 +8,7 @@ We assess that the downloads of `FinalNimAgent.exe` from 132.243.175[.]158:8008,
 
 The medium grade covers Sophos's and Acronis's sightings and Huntress's listing, tied by one strong overlap: the same download URL on the same server, with the same saved name, `iis2.exe`, which comes from the same download command, so it is not counted as a second overlap. This activity was part of [C-07](C-07-nemesiis-end-toolset.md) until C-07 was retired on 2026-12-14; Sophos saw the downloads inside the `NEMESIIS-END` wrapper, which Acronis calls a public exploit marker. One operator is not shown.
 
-- **Evidence base:** at least 1 independent observation: Sophos's customer telemetry ("some hosts"; first reported 2026-12-09). Acronis's endpoint telemetry (no date or host count) may share hosts with Sophos's, so it is not counted separately. Huntress's IOC listing (vantage not stated) may be a further sighting and is not counted. Field Effect's IOC rows credited to Sophos relay Sophos's sighting and are not counted again.
+- **Evidence base:** at least 2 independent observations: Sophos's customer telemetry ("some hosts"; first reported 2026-12-09) and Acronis's endpoint telemetry (no date or host count). The hosts cannot be compared, so some overlap is possible. Huntress's IOC listing (vantage not stated) may be a further sighting and is not counted. Field Effect's IOC rows credited to Sophos relay Sophos's sighting and are not counted again.
 - **Defined by:** shared infrastructure
 - **Main alternative:** the server hosts a tool that several operators download; Sophos notes that IP addresses can be reallocated. Unit 42 also reports "an implant named FinalNimAgent, downloaded with certutil" without a host or hash (Possibly related).
 

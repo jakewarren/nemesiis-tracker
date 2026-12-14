@@ -948,13 +948,13 @@ type: url
 
 type: url · clusters: [C-14](clusters/C-14-filebin-infostealer.md) (medium)
 
-- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: download_url; first-hand, confidence medium; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10), row note "From Sophos telemetry" (Sophos customer telemetry; no date, host count or activity given): the Filebin folder that Field Effect saw serving per-server scripts in the `NEMESIIS-END` wrapper. Filebin is a public file-sharing service; the folder name is attacker-chosen: block the full URL, not `filebin[.]net`.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: download_url; first-hand, confidence medium; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10), row note "From Sophos telemetry" (Sophos customer telemetry; no date, host count or activity given): the Filebin folder that Field Effect saw serving per-server scripts in the `NEMESIIS-END` wrapper. Filebin is a public file-sharing service; the folder name is attacker-chosen: block the full URL, not `filebin[.]net`.; VARIANT: `hxxps://filebin[.]net/nemesiis2026/`, Acronis, trailing slash only
 
 ### `hxxps://filebin[.]net/nemesiis2026/`
 
 type: url · clusters: [C-14](clusters/C-14-filebin-infostealer.md) (medium)
 
-- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: download_url; first-hand, confidence medium; Acronis (endpoint telemetry; IOC table "delivery bin"): the public Filebin folder an infostealer operator downloaded PowerShell scripts from, from about 22:50 UTC on 2026-12-09, eighteen file names from `p-01` to `x-51`. Sophos lists the same folder without the trailing slash. An attacker-named folder on a shared platform: block the folder URL, not `filebin[.]net`.; first seen 2026-12-09
+- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: download_url; first-hand, confidence medium; Acronis (endpoint telemetry; IOC table "delivery bin"): the public Filebin folder an infostealer operator downloaded PowerShell scripts from, from about 22:50 UTC on 2026-12-09, eighteen file names from `p-01` to `x-51`. Sophos lists the same folder without the trailing slash. An attacker-named folder on a shared platform: block the folder URL, not `filebin[.]net`.; first seen 2026-12-09; VARIANT: `hxxps://filebin[.]net/nemesiis2026`, Sophos, trailing slash only
 
 ### `hxxps://filebin[.]net/nemesiis2026/<any>-<digits>.ps1`
 
@@ -2334,6 +2334,8 @@ type: file_name
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress (victim telemetry): Windows binary that `w3wp.exe` started directly, with no `cmd.exe` in between, in the marker-and-direct-process exploit shape seen on one endpoint. Listed in the IOC CSV with no description; a legitimate Windows binary.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-09; report date 2026-12-11; roles: tool; first-hand, confidence low; Sophos (customer telemetry; report text): vendor spelling `hostname`; one of the most frequent discovery commands (with `whoami`, `systeminfo` and `ipconfig`) that `cmd.exe` ran under `w3wp.exe` in the first, automated post-exploitation activity. A legitimate Windows binary.
+- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence low; Acronis (endpoint telemetry): vendor spelling `hostname`; run by the WinWatchdog operator (C-10) as `hostname & whoami` before its installer, and by the nms reconnaissance (C-11) one command per request with `whoami`, `set` and `appcmd list sites`. A legitimate Windows binary.
 - [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): discovery command run from the IIS worker after initial exploitation; vendor spelling `hostname` in the text and `hostname.exe` in its hunting query. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. A legitimate Windows binary.
 
 ### `README.md`
@@ -2381,6 +2383,7 @@ type: file_name · ⚠ Do not block
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: loader; first-hand, confidence low; Acronis (sample analysis): name of the WinWatchdog loader; because `winmm.dll` is not on Windows' list of known DLLs, Windows loads the copy in the program's own folder first. A Windows library name, so generic; part of C-10, left untagged.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: loader; first-hand, confidence low; Field Effect (payload retrieval, Variant E): unsigned DLL beside `zoom.exe` in the archive, sharing its name with a Windows system library so the signed program loads it from its own folder. A Windows library name, so generic. Part of the WinWatchdog activity (C-10), left untagged.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: loader; first-hand, confidence low; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): vendor spelling `winmm.dll`; in the label of SHA-1 `ab6d73d1e164515e1edd371380bb06004a881dba`, the DLL that `zoom.exe` side-loads and that decrypts `config_oegzvp.tmp` from `avkiller_2d.zip`. A Windows library name, so generic; part of C-10, left untagged.
 
 ### `WinComponent.lnk`
 
@@ -2412,6 +2415,7 @@ type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence medium; Acronis (endpoint telemetry and sample analysis): the WinWatchdog side-load package. The name matches "AVKiller", Sophos's name for an EDR-killer family, but Acronis says neither the techniques nor the indicators match Sophos's published reporting and treats it as a shared label.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: tool; first-hand, confidence medium; Field Effect (victim telemetry and payload retrieval, Variant E): archive of `zoom.exe` (signed), `WINMM.dll` (unsigned, side-loaded) and `config_oegzvp.tmp` (apparently an encrypted payload); a tool that "appears designed" to disable security software.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: tool; first-hand, confidence medium; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): label of SHA-1 `543be03d27962f8b8cd57ec5693ffeeb226e62ad`, downloaded from hxxps://179.43.175[.]22[.]nip[.]io/dl/avkiller_2d.zip (URL row note "From telemetry"); the archive of `zoom.exe`, `winmm.dll` and `config_oegzvp.tmp`. Another row's label says the attack chain it starts is "related to EDR killer".
 
 ### `b.bat`
 
@@ -2425,6 +2429,7 @@ type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis (sample analysis): encrypted second stage in the side-load package, copied to `%APPDATA%` by the loader; Acronis advises removing the `%APPDATA%` copies once the persistence is gone.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: payload; first-hand, confidence high; Field Effect (payload retrieval, Variant E): third file in `avkiller_2d.zip`; not an executable and "appears to be" an encrypted payload.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: payload; first-hand, confidence high; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): named in the label of SHA-1 `ab6d73d1e164515e1edd371380bb06004a881dba` as the file that `winmm.dll` decrypts from `avkiller_2d.zip`; no hash given for it.
 
 ### `conhost.exe`
 
@@ -2515,6 +2520,7 @@ type: file_name
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload; first-hand, confidence low; Huntress (victim telemetry and string analysis; 29 RD Gateway / RD Web Access hosts between 17:16 and 19:15 UTC, date not stated, reported in Update #3): about 8 KB .NET DLL delivered as small base64 chunks over many sessions and reassembled on the host. Per Huntress's reading of its strings it injects into IIS request handling in memory and steals the ASP.NET `machineKey`, including auto-generated keys. A short generic name, so left untagged; this is the C-03 activity.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: payload; first-hand, confidence low; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): the only label given for SHA-1 `4ca0df84026a98d1b6dd9cd33d95a956d5a6da2b`. Huntress's C-03 machineKey stealer has the same name, but a file name alone is not an overlap, so not linked. A short generic name.
 
 ### `msedge.exe`
 
@@ -2660,6 +2666,7 @@ type: file_name · ⚠ Do not block
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence low; Acronis (sample analysis): the genuine Zoom-signed binary in the WinWatchdog package, which loads `WINMM.dll` at startup; Acronis says it should not be blocked by hash and the detection is a Zoom binary running from a temporary folder (or `%APPDATA%`) with `WINMM.dll` beside it. Legitimate signed software, so generic; part of C-10, left untagged.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: tool; first-hand, confidence low; Field Effect (payload retrieval, Variant E): legitimate Zoom executable from `avkiller_2d.zip` used to side-load `WINMM.dll`. Legitimate signed software, so generic. Part of the WinWatchdog activity (C-10), left untagged.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: tool; first-hand, confidence low; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): named in the label of SHA-1 `ab6d73d1e164515e1edd371380bb06004a881dba` as the program that side-loads `winmm.dll` from `avkiller_2d.zip`. Legitimate signed software, so generic; part of C-10, left untagged.
 
 ### `zz_probe.txt`
 
@@ -3200,6 +3207,8 @@ type: command_line · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (mediu
 type: command_line · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: other; first-hand, confidence low; Huntress (victim telemetry): enumeration command run after exploitation, often as `whoami.exe` directly under `w3wp.exe`. Legitimate on its own.
+- [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence low; Sophos (customer telemetry; report text): one of the most frequent discovery commands (with `hostname`, `systeminfo` and `ipconfig`) that `cmd.exe` ran under `w3wp.exe` in the first, automated and largely uniform post-exploitation activity, with output written to a text file in `C:\Windows\Temp` or the NetworkService temporary folder. Legitimate on its own.
+- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: other; first-hand, confidence low; Acronis (endpoint telemetry and a partner's IIS logs): run by several operators after exploitation: the WinWatchdog operator (C-10) ran `hostname & whoami` before its installer; a second, unclustered operator from 79.133.42[.]141 interleaved its own `whoami` commands; and the nms reconnaissance (C-11) ran `whoami`, `hostname`, `set` and `appcmd list sites` one per request. Legitimate on its own.
 - [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: other; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): one of the lightweight discovery commands (`whoami`, `hostname`, `ipconfig`, `tasklist`, `netstat -ano`, `net user`, `route print`) that operators often run from the IIS worker after initial exploitation to confirm code execution and profile the server. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. Legitimate on its own.
 
 ### `whoami > C:\Windows\Temp\KB<digits>.tmp`

@@ -39,8 +39,8 @@ _Dated events in time order._
 | 2026-12-09 | Huntress Update #2 reports the Rust Stratum relay `C:\Windows\Temp\svchost.exe --bypass` with `nm-helper.exe`, mining to MoneroOcean, as a second mining operation | Huntress | ✔ observed (victim telemetry) |
 | 2026-12-09 to 2026-12-10 | Huntress Update #3 reports the Rust miner dropper from a Cloudflare R2 bucket, pool host td-pool-01[.]f1push-eino[.]workers[.]dev, on a subset of customers | Huntress | ✔ observed (victim telemetry) |
 | by 2026-12-10 | Huntress's IOC table and CSV list `x` and `nw.exe` from 149.104.111[.]71 with their hashes | Huntress | publication (vantage not stated) |
-| 2026-12-10 to 2026-12-11 | Sophos's IOC CSV lists hxxp://149.104.111[.]71/x and hxxp://888317[.]xyz (2026-12-10), then the Variant D command, hxxp://149.104.111[.]71/nw.exe and the pool (2026-12-11) | Sophos | publication ("From Sophos telemetry"; no date or activity) |
 | by 2026-12-10T06:00Z | Field Effect retrieves `x` and `nw.exe` (Update 6): `nw.exe` matches Blackpoint Cyber's TDGate sample and embeds 888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev and the MoneroOcean pool; Field Effect ties it to the Stratum relay | Field Effect | ✔ observed (sample analysis) |
+| 2026-12-10 to 2026-12-11 | Sophos's IOC CSV lists hxxp://149.104.111[.]71/x and hxxp://888317[.]xyz (2026-12-10), then the Variant D command, hxxp://149.104.111[.]71/nw.exe and the pool (2026-12-11) | Sophos | publication ("From Sophos telemetry"; no date or activity) |
 
 ## Attack chain
 

@@ -30,8 +30,8 @@ _Dated events in time order._
 | Time (UTC) | Event | Source | Observation |
 | --- | --- | --- | --- |
 | by 2026-12-09T21:00Z | Huntress reports the `install.ps1` loader from 45.39.198[.]18 with C2 host c05[.]45-39-198-18[.]sslip[.]io (Update #2, 12/9 4pm ET) | Huntress | ✔ observed (victim telemetry) |
-| by 2026-12-10 | Field Effect relays researchers on the same loader (Update 4); very likely Huntress's incident | Field Effect (via researchers) | ↪ relayed (SAME-EVENT?: Huntress) |
 | 2026-12-09 to 2026-12-10 (not dated more closely) | Acronis's c05 operator fetches `install.ps1` from 45.39.198[.]18 and later from 198.200.58[.]21 and redeploys XMRig after quarantine | Acronis | ✔ observed (endpoint telemetry; window from Acronis's 48-hour scope, our reading) |
+| by 2026-12-10 | Field Effect relays researchers on the same loader (Update 4); very likely Huntress's incident | Field Effect (via researchers) | ↪ relayed (SAME-EVENT?: Huntress) |
 | 2026-12-10 to 2026-12-11 | Sophos's IOC CSV lists the address and `install.ps1` URLs on both addresses | Sophos | publication ("From Sophos telemetry") |
 
 ## Attack chain

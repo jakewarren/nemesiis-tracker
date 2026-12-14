@@ -59,7 +59,7 @@ _Defanged indicators only._
 ## Indicators and detections
 
 - [indicators.md](../indicators.md): 38.33.137[.]165, its port 21053, the `Wmdrb` URL and its three hashes (the URL and SHA-256 also from Sophos), the two `/Swagger/` URIs, the cookie name and the POST parameter are C-09 medium, as are Acronis's `Wmdrb` URL and the comment `<# Validate cluster node certificate chain #>` (first-hand) and the C2 38.33.137[.]165:21053 (first-hand), and its relayed URI and hash (`Acronis (via Rapid7)`, SAME-EVENT?: Rapid7). The beacon's user agent, its license ID (watermark) `987654321` and its two spawn-to processes are generic (low, not to block) and untagged.
-- [detections.md](../detections.md): [D-23](../detections.md#d-23-cobalt-strike-beacon-with-swagger-uris-to-38331371165) (the beacon's network profile), [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (PowerShell `Net.WebClient` `DownloadString` with `IEX` under `w3wp.exe`).
+- [detections.md](../detections.md): [D-23](../detections.md#d-23-cobalt-strike-beacon-with-swagger-uris-to-3833137165) (the beacon's network profile), [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (PowerShell `Net.WebClient` `DownloadString` with `IEX` under `w3wp.exe`).
 
 ## Discrepancies and variants
 
