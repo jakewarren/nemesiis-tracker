@@ -91,7 +91,7 @@ Strip tags from an HTML copy, decode HTML entities (`&lt;PID&gt;` is `<PID>`) an
 
 - **Resources:** rows oldest first, `| Publish Date | Description | Source |`.
   - `Publish Date`: the date the publisher prints on the page, as ISO. If it prints no original date, use the earliest dated evidence (the first update's date or the earliest archive snapshot) and say which in the Description. An update row uses that update's date. These are the publisher's local dates, while `first_reported`, `first_seen`/`last_seen` and cluster timelines are UTC, so a one-day difference is expected.
-  - `Description`: `<Source>: <what it covers>; <actionable items>`, for example `IOCs, YARA & Sigma (gists), KQL hunting queries` as the actionable items. Note related CVEs covered, and link clusters as `[C-01](clusters/C-01-<slug>.md)`.
+  - `Description`: `<Source>: <what it covers>; <actionable items>`, for example `IOCs, YARA & Sigma (gists), KQL hunting queries` as the actionable items. Note related CVEs covered, and link clusters as `[C-01](clusters/C-01-<slug>.md)`. Keep it short, about 50 words at most: headline findings and actionable items, with their hedges kept; detail belongs on cluster pages and in `detections.md`.
   - `Source`: a link to the exact `source_url` used in the CSVs. `--check` fails otherwise.
 - On first processing of a report that already carries dated updates, add one row for the original publication plus one per material update, each with its own date. When reprocessing, a material update (new victims, payload, ransomware deployment, new cluster evidence) gets a new dated row such as `Huntress Update #8: …`, and a minor edit refreshes the existing row.
 
