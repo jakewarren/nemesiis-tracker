@@ -48,6 +48,7 @@ class TestDefang(unittest.TestCase):
     def test_url_scheme_and_host_only(self):
         self.assertEqual(build.defang("http://192.0.2.10:8080/data.js", "url"), "hxxp://192.0.2[.]10:8080/data.js")
         self.assertEqual(build.defang("https://cdn.example.net/a.b", "url"), "hxxps://cdn[.]example[.]net/a.b")
+        self.assertEqual(build.defang("http://3024601841:1999/c", "url"), "hxxp://3024601841:1999/c")
 
     def test_url_defang_never_leaves_live_host(self):
         self.assertEqual(build.defang("HTTP://Bad.Example/x", "url"), "hxxp://bad[.]example/x")

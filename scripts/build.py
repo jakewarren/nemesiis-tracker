@@ -39,6 +39,8 @@ WITHDRAWN_RE = re.compile(r"(?:^|; )WITHDRAWN\b")
 def defang(value: str, type_: str) -> str:
     if type_ in ("ipv4", "ip_port"):
         ip, sep, port = value.partition(":")
+        if "." not in ip:  # a decimal-integer host such as 3024601841 has no dot to defang
+            return value
         return ip.rsplit(".", 1)[0] + "[.]" + ip.rsplit(".", 1)[1] + sep + port
     if type_ == "ipv6":
         return value.replace(":", "[:]", 1)
