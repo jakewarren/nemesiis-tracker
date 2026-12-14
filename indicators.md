@@ -15,7 +15,7 @@
 | sha1 | 68 |
 | md5 | 4 |
 | file_path | 50 |
-| file_name | 59 |
+| file_name | 60 |
 | scheduled_task | 11 |
 | registry_key | 3 |
 | mutex | 1 |
@@ -24,7 +24,7 @@
 | tox_id | 1 |
 | crypto_key | 1 |
 | dotnet_module | 3 |
-| command_line | 34 |
+| command_line | 35 |
 | other | 38 |
 
 | Cluster | Distinct indicators |
@@ -2334,6 +2334,7 @@ type: file_name
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress (victim telemetry): Windows binary that `w3wp.exe` started directly, with no `cmd.exe` in between, in the marker-and-direct-process exploit shape seen on one endpoint. Listed in the IOC CSV with no description; a legitimate Windows binary.
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): discovery command run from the IIS worker after initial exploitation; vendor spelling `hostname` in the text and `hostname.exe` in its hunting query. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. A legitimate Windows binary.
 
 ### `README.md`
 
@@ -2354,6 +2355,7 @@ type: file_name
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress (victim telemetry): Windows binary seen beneath the loader's `cmd.exe` during discovery (`route print`). Listed in the IOC CSV with no description; a legitimate Windows binary.
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): `route print` run from the IIS worker after initial exploitation; vendor spelling `route.exe` in its hunting query. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. A legitimate Windows binary.
 
 ### `SweetPotato.exe`
 
@@ -2588,13 +2590,20 @@ type: file_name · ⚠ Do not block
 
 type: file_name · ⚠ Do not block
 
-- [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-11; report date 2026-12-11; roles: webshell; relayed, confidence low; Field Effect relays Microsoft (vantage not stated): a web shell name in Microsoft's reported post-exploitation activity. A short generic name.
+- [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-11; report date 2026-12-11; roles: webshell; relayed, confidence low; Field Effect relays Microsoft (vantage not stated): a web shell name in Microsoft's reported post-exploitation activity. A short generic name.; SAME-EVENT?: Microsoft (this row relays the Microsoft report ingested on its own; one sighting, not two)
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: webshell; first-hand, confidence low; Microsoft Threat Intelligence (one IIS server compromised through CVE-2026-142748, "Server C"; telemetry type not stated): web shell that ARTEX used `srv.exe` to attempt to write under an Office Web Apps web root; Microsoft does not say whether the write succeeded. A short generic name (our note).; SAME-EVENT?: Field Effect (via Microsoft) (Field Effect relays this Microsoft report; one sighting, not two)
 
 ### `soft.elf`
 
 type: file_name · ⚠ Do not block
 
 - [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: miner; first-hand, confidence low; Datadog IOC table: an observed name of the XMRig ELF `b20f39fc…`. A generic name (our note).
+
+### `srv.exe`
+
+type: file_name · ⚠ Do not block
+
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft Threat Intelligence ("Server C"; telemetry type not stated): binary that ARTEX used to attempt to write the web shell `sh.aspx`; no hash, path or function beyond that given. A short generic name (our note).
 
 ### `svchost.exe_0.b64`
 
@@ -3082,6 +3091,12 @@ type: command_line · ⚠ pattern, not a literal value
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence medium; Field Effect (victim telemetry, Variant F): check with a numeric `NMT` marker followed by three discovery commands. Field Effect says the marker formats suggest several tools or operators working from the same exploit.
 
+### `cmd /c echo artex-7421`
+
+type: command_line
+
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: marker; first-hand, confidence medium; Microsoft Threat Intelligence (investigation of one IIS server, "Server A"; telemetry type not stated): native execution probe that a command process ran about one second after `w3wp.exe` launched the compiler `vbc.exe` in CVE-2026-142748 exploitation. Microsoft says ARTEX, an agentic offensive framework, frequently writes its framework name and an intent number into the commands it runs, which Microsoft calls direct evidence of ARTEX involvement (Microsoft's attribution to the framework, not ours). Other commands may carry other numbers (our reading). Microsoft says threat actors use ARTEX, so a match shows the framework, not one operator.
+
 ### `cmd /c whoami&echo RCE:&set /a <digits>-1`
 
 type: command_line · ⚠ pattern, not a literal value
@@ -3185,6 +3200,7 @@ type: command_line · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (mediu
 type: command_line · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: other; first-hand, confidence low; Huntress (victim telemetry): enumeration command run after exploitation, often as `whoami.exe` directly under `w3wp.exe`. Legitimate on its own.
+- [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: other; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): one of the lightweight discovery commands (`whoami`, `hostname`, `ipconfig`, `tasklist`, `netstat -ano`, `net user`, `route print`) that operators often run from the IIS worker after initial exploitation to confirm code execution and profile the server. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. Legitimate on its own.
 
 ### `whoami > C:\Windows\Temp\KB<digits>.tmp`
 
