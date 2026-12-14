@@ -1,5 +1,7 @@
 # NemesIIS (CVE-2026-142748) Exploitation Tracking
 
+[![AIL 5 — AI Created, Human Request](https://img.shields.io/badge/AIL%205-AI%20Created%2C%20Human%20Request-92585a?labelColor=6f4445)](https://danielmiessler.com/blog/ai-influence-level-ail)
+
 - Tracks public reporting on exploitation of NemesIIS (CVE-2026-142748).
 - Offers defenders resources, consolidated indicators, detections and cross-vendor cluster analysis.
 
