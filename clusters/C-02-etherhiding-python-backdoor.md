@@ -48,7 +48,7 @@ None reported: Huntress publishes no smart-contract address, C2 address or hash 
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): 4 values carry C-02: `%TEMP%\EdgeComponentStaging\`, `%Startup%\MicrosoftEdgeUpdate.cmd`, `<8hex>_svc.cmd` and `MicrosoftEdgeUpdateTask<4hex>`. Sophos's Python second stage of `1.ps1` and its build ID, contract and wallet are [C-07](C-07-nemesiis-end-toolset.md) medium and carry `ALSO-LINKED: C-02 low` (Possibly related, below).
+- [indicators.md](../indicators.md): 4 values carry C-02: `%TEMP%\EdgeComponentStaging\`, `%Startup%\MicrosoftEdgeUpdate.cmd`, `<8hex>_svc.cmd` and `MicrosoftEdgeUpdateTask<4hex>`. Sophos's Python second stage of `1.ps1` and its build ID, contract and wallet are [C-15](C-15-1ps1-python-loader.md) medium and carry `ALSO-LINKED: C-02 low` (Possibly related, below).
 - [detections.md](../detections.md): [D-05](../detections.md#d-05-encoded-powershell-launches-an-embedded-python-from-edgecomponentstaging-etherhiding-backdoor).
 
 ## Discrepancies and variants
@@ -63,7 +63,7 @@ _Low-confidence links that do not make the activity a member._
 
 | Activity | Evidence | Confidence | Sources |
 | --- | --- | --- | --- |
-| Sophos's IOC CSV: a Python second stage (`e4df7b41…`) fetched by `1.ps1` from 45.86.68[.]64 ([C-07](C-07-nemesiis-end-toolset.md)), listed with a build ID, an Ethereum contract (`0xe2204a0869ace9db931fb79730ae9fa867a67de8`) and an ETH wallet | Python plus an Ethereum contract matches the technique Huntress describes, but Huntress publishes no contract, hash or delivery chain to compare, and EtherHiding is a published technique: technique only. A contract match with Huntress's sample would make this a member | low | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
+| Sophos's IOC CSV: a Python second stage (`e4df7b41…`) fetched by `1.ps1` from 45.86.68[.]64 ([C-15](C-15-1ps1-python-loader.md); formerly C-07), listed with a build ID, an Ethereum contract (`0xe2204a0869ace9db931fb79730ae9fa867a67de8`) and an ETH wallet | Python plus an Ethereum contract matches the technique Huntress describes, but Huntress publishes no contract, hash or delivery chain to compare, and EtherHiding is a published technique: technique only. A contract match with Huntress's sample would make this a member | low | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
 | Miner campaigns that persisted with "scheduled tasks disguised as Microsoft Edge updates" (Update #7) | Edge-themed scheduled tasks only; Huntress gives no task names, so they cannot be compared with `MicrosoftEdgeUpdateTask<4hex>` | low | [Huntress, Update #7](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) |
 
 ## Open questions and intelligence gaps
