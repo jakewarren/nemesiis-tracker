@@ -73,7 +73,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): the 149.104.111[.]71 chain, the two hashes, `%TEMP%\svchost.exe --bypass` / `C:\Windows\Temp\svchost.exe --bypass`, and the `nw.exe` configuration values (888317[.]xyz and Sophos's hxxp://888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev, the two URL paths) are tagged C-05 high. The R2 dropper's bucket URLs and hash and `nm-helper.exe` are C-05 medium. `C:\Windows\Temp\svchost.exe` alone is C-05 low, because the same path is used by other activity (the Base64-fragment upload, unclustered). `nw.exe`, MoneroOcean and gulf[.]moneroocean[.]stream are generic and untagged.
+- [indicators.md](../indicators.md): the 149.104.111[.]71 chain, the two hashes, `%TEMP%\svchost.exe --bypass` / `C:\Windows\Temp\svchost.exe --bypass`, and the `nw.exe` configuration values (888317[.]xyz and Sophos's hxxp://888317[.]xyz, td-pool-01[.]f1push-eino[.]workers[.]dev, the two URL paths) are tagged C-05 high. The R2 dropper's bucket URLs and hash and `nm-helper.exe` are C-05 medium. `C:\Windows\Temp\svchost.exe` alone is C-05 low, because the same path is used by other activity (the Base64-fragment upload, unclustered; Datadog's Polygon EtherHiding backdoor, also unclustered). `nw.exe`, MoneroOcean and gulf[.]moneroocean[.]stream are generic and untagged.
 - [detections.md](../detections.md): [D-20](../detections.md#d-20-tdgate-loader-powershell-from-the-iis-worker-and-svchostexe-outside-system32) (the loader command and the `svchost.exe` masquerade); [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) for `w3wp.exe` starting PowerShell.
 
 ## Discrepancies and variants
@@ -86,6 +86,7 @@ _Where sources disagree or differ._
 | What the file is | Huntress / Field Effect | Huntress: a Rust Stratum relay, a mining component; Field Effect: the TDGate remote access trojan, with tunnelling and a mining pool address in the same file ("capabilities previously reported separately are present in the same file") | VARIANT (both can be true of one file) |
 | Role of td-pool-01[.]f1push-eino[.]workers[.]dev | Huntress / Field Effect | Huntress: the R2 dropper's mining pool (path `/pool`); Field Effect: a host `nw.exe` "appears to" contact for its configuration, beside a `poolGate` path | VARIANT |
 | Arguments | Field Effect | `nw.exe` also accepts `--nosb`; only `--bypass` is reported in use | VARIANT |
+| Other activity at the same path | Datadog | The exploit command saves a Polygon EtherHiding backdoor, downloaded as `msedge.exe`, as `C:\windows\Temp\svchost.exe` (Unclustered); no `--bypass` argument is reported. Datadog says nothing about C-05's activity | Neither: different activity, same path, so the path alone is not specific to C-05 |
 
 ## Possibly related
 
@@ -110,3 +111,4 @@ _Low-confidence links that do not make the activity a member._
 - [Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), Updates #2 and #3, IOC table, and [IOC CSV, commit 26d6787](https://github.com/huntresslabs/threat-intel/blob/26d6787bc08e430548d4a60cf22d23440989c714/2026/2026-12/20261210_IoC_NemesIIS.csv)
 - [Unit 42: NemesIIS](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (TDGate, Possibly related only)
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10 and 2026-12-11)
+- [Datadog Security Labs: NemesIIS (CVE-2026-142748): Remote code execution in IIS](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/) (2026-12-11), EtherHiding C2 section: the same `C:\Windows\Temp\svchost.exe` path for a different payload (Unclustered)

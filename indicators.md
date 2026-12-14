@@ -7,15 +7,15 @@
 
 | Type | Distinct indicators |
 | --- | --- |
-| ipv4 | 51 |
-| domain | 15 |
+| ipv4 | 54 |
+| domain | 17 |
 | url | 92 |
 | ip_port | 19 |
-| sha256 | 38 |
+| sha256 | 49 |
 | sha1 | 68 |
 | md5 | 4 |
-| file_path | 49 |
-| file_name | 46 |
+| file_path | 50 |
+| file_name | 59 |
 | scheduled_task | 11 |
 | registry_key | 3 |
 | mutex | 1 |
@@ -25,7 +25,7 @@
 | crypto_key | 1 |
 | dotnet_module | 3 |
 | command_line | 34 |
-| other | 36 |
+| other | 38 |
 
 | Cluster | Distinct indicators |
 | --- | --- |
@@ -60,6 +60,18 @@ Full lists are in [indicators-bulk.csv](indicators-bulk.csv).
 type: ipv4 · ⚠ Do not block
 
 - [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Added on 2026-12-11.
+
+### `107.149.188[.]45`
+
+type: ipv4
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload_host, c2; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Direct TCP C2 beacon" of RavenManagerSystemClient (`1.exe`, the Go backdoor). Datadog says the backdoor connects back to the same IP it was downloaded from, so it is also the download host (our reading). Hosting not stated.
+
+### `113.20.3[.]196`
+
+type: ipv4
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: c2; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Node.js MinerMonitor fleet-management agent bundle C2" of `install-1.bat`. Hosting not stated.
 
 ### `129.226.91[.]205`
 
@@ -139,6 +151,12 @@ type: ipv4 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (high
 type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-11; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress IOC CSV (added 2026-12-11): C2 used by `nms_stage.exe` (SHA-256 65fd3e98119cdbbc9d47e6c521e35f3f382fadad31a3053bc019bdbf57ad687a), including `ftp://194.36.178[.]241/upsupx3.txt`, which has no row because the `url` type is http(s) only. Vantage not stated; hosting not stated.
+
+### `196.251.102[.]210`
+
+type: ipv4
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: c2, payload_host; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Metasploit + XMRig host", "Rozena Windows C2"; the file table lists a Meterpreter DLL that communicates with it and an ELF downloaded from it (payload host, our reading). Hosting not stated.
 
 ### `198.200.58[.]21`
 
@@ -473,11 +491,23 @@ type: domain · clusters: [C-11](clusters/C-11-nms-cloud-credential-collector.md
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: c2; first-hand, confidence high; Acronis (endpoint telemetry; IOC table "backup relay"): backup relay of the nms cloud-credential and machine-key collector (Acronis clustering confidence: medium). Sophos lists `nc.ps1` on this host. An attacker-chosen Workers host: block the full hostname, not `workers[.]dev`.; first seen 2026-12-10
 
+### `recorde[.]nameresolve[.]online`
+
+type: domain
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: c2; first-hand, confidence high; Datadog IOC table (vantage not stated; the column is "Role / dynamic evidence"): "EtherHiding C2 (msedge.exe)", "Resolved HTTPS C2 endpoints"; the table maps it to the implant in general, not to each of the three hashes, so its use by all three builds is our reading. Datadog says the backdoor pulls the attacker's domain from a Polygon smart contract, which the attacker can update to point to a new domain.
+
 ### `relay[.]coral-86[.]eu[.]org`
 
 type: domain · clusters: [C-11](clusters/C-11-nms-cloud-credential-collector.md) (medium)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: c2; first-hand, confidence high; Acronis (endpoint telemetry; IOC table "collector relay"): relay the nms cloud-credential and machine-key collector (Acronis clustering confidence: medium) posted stolen data to. Sophos lists `nc.ps1` on this host. eu[.]org is a free subdomain service (our note): block the full hostname.; first seen 2026-12-10
+
+### `ssl[.]aaaaaaaa[.]cyou`
+
+type: domain
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: other; first-hand, confidence medium; Datadog IOC table (vantage not stated; the column is "Role / dynamic evidence"): "DNS lookup observed during `Audisrvv` NSSM miner installation" of `jer1.exe`. Its function is not stated.
 
 ### `td-pool-01[.]f1push-eino[.]workers[.]dev`
 
@@ -1223,12 +1253,30 @@ type: sha256
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): `Administrator_svc.ps1`, served from 149.56.17[.]168:8384; Huntress does not describe what it does.
 
+### `1f017b6c26ffc10fc4dba80fd1156573d280c58bcb1f618a47a5f5c4b6eee6e2`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Metasploit/Meterpreter", listed as "Host communicating DLL (196[.]251[.]102[.]210)", a DLL that communicates with that host (our reading). A payload of the public Metasploit framework.
+
+### `1f9c4147e4f47efd381759bed6b84b9d058936a0e2d07846f3264837cc1d5b0f`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: loader; first-hand, confidence high; Datadog IOC table (vantage not stated): `jer1.exe`, "WinRAR SFX + NSSM CoinMiner installer"; the network table ties it to a DNS lookup of ssl[.]aaaaaaaa[.]cyou during the `Audisrvv` NSSM miner installation. The text does not describe it.
+
 ### `29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa`
 
 type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (high)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis IOC table: "netsvc.exe (second build)". Huntress lists the same hash served as `netsrv.exe` from 38.242.137[.]130:7000.; VARIANT: SHA-256 30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2 is the other build of `netsvc.exe` (Acronis)
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: miner; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): file served as `netsrv.exe` from hxxp://38.242.137[.]130:7000/get/J4I2BWp1pD/netsrv.exe. It differs from the `netsrv.exe` served from 134.255.225[.]217:8082 (SHA-256 30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2).; VARIANT: SHA-256 30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2 is also served as `netsrv.exe` (Huntress, from 134.255.225[.]217:8082); likely another build of the same miner, not stated by Huntress
+
+### `304c528554cbe9dc262dd40cd8d1c8aeaa7fcfc748f456ea5dd86f13e7c91dd1`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog IOC table (vantage not stated): "Custom Go C2 implant", observed as `1.exe` and `C:\ProgramData\windows-check-tools.exe` (the table drops the backslashes; the text gives them). Datadog says the binary was "likely" built specifically for NemesIIS: the exploit command downloads and runs `1.exe`, which copies itself to that path and connects back to the IP it was downloaded from; the network table names it RavenManagerSystemClient with C2 107.149.188[.]45.
 
 ### `30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2`
 
@@ -1237,11 +1285,23 @@ type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (hi
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis IOC table: "netsvc.exe", the netsrv payload (not identified by Acronis). Huntress lists the same hash served as `netsrv.exe` from 134.255.225[.]217:8082.; VARIANT: SHA-256 29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa is "netsvc.exe (second build)" (Acronis)
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: miner; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): file served as `netsrv.exe` from hxxp://134.255.225[.]217:8082/get/uicaNWXeUJ/netsrv.exe. It differs from the `netsrv.exe` served from 38.242.137[.]130:7000 (SHA-256 29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa).; VARIANT: SHA-256 29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa is also served as `netsrv.exe` (Huntress, from 38.242.137[.]130:7000); likely another build of the same miner, not stated by Huntress
 
+### `3268f269371a81dbdce8c4eedffd8817c1ec2eadec9ba4ab043cb779c2f8a5d2`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: tool; first-hand, confidence medium; Datadog IOC table (vantage not stated): "SweetPotato / SharpPotato LPE hacktool", observed as `s.exe` and `SweetPotato.exe`. A public privilege-escalation tool: a match means the tool, not NemesIIS.
+
 ### `3759c83512fb5e5012177285393a5ddcc3b221ca426373da997d5dd7dc029adb`
 
 type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): batch script `f` that installs the `netsrv` miner and its `tesst.json` config; served from hxxp://180.71.194[.]241:4999/s and hxxp://59.96.60[.]100:6767/f.
+
+### `3942c2478e7505d4bf14cbd6d7950ae80eca21d4e074137fa564f769993391ec`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog IOC table (vantage not stated): "Polygon EtherHiding C2 implant", observed as `msedge.exe` and `fontdrvhost.exe`; one of three implant hashes Datadog lists (that these three are the versions behind the swapped download URL is our reading: Datadog does not map them to the swaps, and "swapped three times" could mean four versions). Datadog says the exploit command downloads a backdoor named `msedge.exe` and saves it as `C:\windows\Temp\svchost.exe`, that in 48 hours the attacker swapped the binary behind the download URL three times (each version with fewer VirusTotal detections than the last), and that the backdoor reads its C2 domain from a Polygon smart contract through a legitimate API (EtherHiding).
 
 ### `42f6ad2519861fa5a4b95ec8bebc6f37c600c6f68acccb1410e0becf990603c7`
 
@@ -1287,6 +1347,12 @@ type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 type: sha256
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-11; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress IOC CSV (added 2026-12-11, not in the report; vantage not stated): `nms_stage.exe`. Per the CSV its C2 is 194.36.178[.]241 (including `ftp://194.36.178[.]241/upsupx3.txt`) and 193.239.166[.]54:81.
+
+### `66b1bb67e80b9db55f091d56f42c6e4b3c6886e928cb12a9e1f98730756c1c3a`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: webshell; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Public ASP command webshell", observed as `webshell.asp`. A public web shell: a match means the tool, not one actor.
 
 ### `70845295fef0c8939d1e3ee5700558f5a941b4fb680a1b899063cb0a26904f64`
 
@@ -1387,17 +1453,41 @@ type: sha256 · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis IOC table (sample analysis): "config_oegzvp.tmp (encrypted second stage)", 1,629,200 bytes with entropy 8.0, which `WINMM.dll` decrypts into a 1,629,184-byte DLL named `tmp<hex>.tmp` in the temp folder. Field Effect lists the same hash.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: payload; first-hand, confidence high; Field Effect (sample analysis, Variant E): `config_oegzvp.tmp` from `avkiller_2d.zip`, apparently an encrypted payload.
 
+### `b20f39fc00d242e706b6c30367ad811c676e0575050a4ec2f30104b696944b49`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: miner; first-hand, confidence medium; Datadog IOC table (vantage not stated): "XMRig Monero miner ELF", observed as `soft.elf` / `xmrig-x64`. A Linux build of the public XMRig miner: a match means the tool, not NemesIIS. Its tie to 196.251.102[.]210 rests on the network table's label "Metasploit + XMRig host" (our reading).
+
+### `b67e9477a0abebe0d9eafdb295c6f085dd8f003f368c138e5529f9e3e728ec6a`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: loader; first-hand, confidence high; Datadog IOC table (vantage not stated): `install-1.bat`, "MinerMonitor Node.js agent + XMRig installer". Datadog says the exploit command uses a batch file that fetches Node.js from a list of legitimate Chinese mirrors, then downloads the mining fleet management agent MinerMonitor, which installs XMRig pointed at a public mining pool, adds Windows Defender exclusions for its own files and kills mining software already on the server. Sophos lists an `install-1.bat` on 182.255.88[.]100 by SHA-1 only, so the two cannot be compared (our note).
+
 ### `b97191ad4bdd5a681304d037e1d09870dca0a82a7c35f98cdc69b3b53c770410`
 
 type: sha256
 
 - [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: miner; first-hand, confidence high; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (vantage not stated): `winhost.exe` from hxxp://130.12.182[.]25:8080/winhost.exe; a later row calls a `winhost.exe` from the same URL "Monero miner related".
 
+### `ba135902eab767b17147f7b6352febb81ea40b624b1e7d89d82a86cb29a89f25`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog IOC table (vantage not stated): "Polygon EtherHiding C2 implant", observed as `msedge.exe` and `fontdrvhost.exe`; one of three implant hashes Datadog lists (that these three are the versions behind the swapped download URL is our reading: Datadog does not map them to the swaps, and "swapped three times" could mean four versions). Datadog says the exploit command downloads a backdoor named `msedge.exe` and saves it as `C:\windows\Temp\svchost.exe`, that in 48 hours the attacker swapped the binary behind the download URL three times (each version with fewer VirusTotal detections than the last), and that the backdoor reads its C2 domain from a Polygon smart contract through a legitimate API (EtherHiding).
+
 ### `c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe`
 
 type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: ransom_note; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): SHA-256 of the `README.md` ransom note, which contains the qTox contact ID.; first seen 2026-12-12
+
+### `c41c842d9797efa7f26197b5c878f4eaad740f32ec482c0822578a3b8f36c112`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog IOC table (vantage not stated): "Polygon EtherHiding C2 implant", observed as `msedge.exe`, `svchost.exe` and `iis2shell.exe`; one of three implant hashes Datadog lists (that these three are the versions behind the swapped download URL is our reading: Datadog does not map them to the swaps, and "swapped three times" could mean four versions). Datadog says the exploit command downloads a backdoor named `msedge.exe` and saves it as `C:\windows\Temp\svchost.exe`, that in 48 hours the attacker swapped the binary behind the download URL three times (each version with fewer VirusTotal detections than the last), and that the backdoor reads its C2 domain from a Polygon smart contract through a legitimate API (EtherHiding).
 
 ### `cbbead3b9a7ca5f38ef307b5d42a08cf5344b64f0a149d629b33a9be7fb484a1`
 
@@ -1423,6 +1513,12 @@ type: sha256 · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (hig
 type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress (sample analysis): SHA-256 of `project.xml`, the MSBuild inline-task loader that decrypts and loads the encryptor in memory.; first seen 2026-12-12
+
+### `f35d2a1468370ecc8700cca8f11d5dfd5390bed98c7cd4b0b8373f6aef3cfee2`
+
+type: sha256
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Metasploit Mettle/Meterpreter ELF (C2 `:8445`, host context)", listed as "Host downloaded ELF", a Linux file downloaded from 196.251.102[.]210 (our reading); the C2 port is given without its host. A payload of the public Metasploit framework.
 
 ### `f7ad94dd80c54168eb486024dd143143543c0e930e4d6789d37b49c3d4088579`
 
@@ -2045,6 +2141,12 @@ type: file_path · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) 
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence high; Acronis (endpoint telemetry; IOC table "hidden copy of PowerShell"): copy of PowerShell that `b.bat` makes and hides.
 
+### `C:\ProgramData\windows-check-tools.exe`
+
+type: file_path
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog (vantage not stated): where the Go backdoor `1.exe` copies itself; a startup registry entry named `GoogleUpdeter` starts the backdoor at every logon and `watchdog.vbs` restarts it if killed.
+
 ### `C:\ProgramData\winsvc.exe`
 
 type: file_path · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
@@ -2142,6 +2244,7 @@ type: file_path · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: mining_pool; first-hand, confidence medium; Huntress (victim telemetry): Rust-based local Stratum relay, run with `--bypass` alongside the XMRig binary `nm-helper.exe` and pointed at MoneroOcean; Huntress counts this as a second, separate mining operator.; SAME-EVENT?: Field Effect (via researchers) (Field Effect relays unnamed researchers in wording that matches this report; very likely the same incident, not a second one)
 - [Field Effect (via researchers)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: loader; relayed, confidence medium; Field Effect relays unnamed researchers (Update 4 and IOC table; vantage not stated) in wording that matches Huntress's report (our reading): where the Rust-based Stratum relay was saved. `svchost.exe` in a temporary folder is also the name Field Effect's Base64-fragment upload decodes to.; SAME-EVENT?: Huntress (Field Effect's relay matches Huntress's report; very likely the same incident, not a second one)
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence medium; Datadog (vantage not stated): where the exploit command saves the Polygon EtherHiding backdoor it downloads as `msedge.exe`. Vendor spelling `C:\windows\Temp\svchost.exe`. Huntress reports C-05's Rust Stratum relay at the same path, so a match alone does not say which (our note).
 
 ### `C:\Windows\WinSxS\<any>aspnet_webadmin<any>\default.aspx`
 
@@ -2181,6 +2284,12 @@ type: file_path · ⚠ Do not block
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: other; first-hand, confidence low; Huntress (victim telemetry): IIS subfolder where `_vti_<6hex>.aspx` keyed webshells were placed. A standard or common folder name: match only together with the webshell name.
 
 ## file_name
+
+### `1.exe`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence low; Datadog: name of the Go backdoor that the exploit command downloads and runs (folder not stated). A short generic name (our note).
 
 ### `<8hex>_svc.cmd`
 
@@ -2246,6 +2355,12 @@ type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress (victim telemetry): Windows binary seen beneath the loader's `cmd.exe` during discovery (`route print`). Listed in the IOC CSV with no description; a legitimate Windows binary.
 
+### `SweetPotato.exe`
+
+type: file_name
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: tool; first-hand, confidence medium; Datadog IOC table: an observed name of the SweetPotato hash `3268f269…`. The name of a public privilege-escalation tool: a match means the tool, not NemesIIS.
+
 ### `WDSCLIENTAPI.dll`
 
 type: file_name · ⚠ Do not block
@@ -2270,6 +2385,12 @@ type: file_name · ⚠ Do not block
 type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: persistence; first-hand, confidence medium; Acronis (endpoint telemetry): shortcut the WinWatchdog installer puts in the common Startup folder (Field Effect gives the full path).
+
+### `WinRing0x64.sys`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: tool; first-hand, confidence low; Datadog: the old, validly signed hardware-monitoring driver the XMRig miner installed by MinerMonitor loads to tune low-level CPU settings (bring your own vulnerable driver, in Datadog's words). A legitimate signed driver that miners and monitoring tools ship, so generic (our note).
 
 ### `_vti_<6hex>.aspx`
 
@@ -2323,6 +2444,12 @@ type: file_name · clusters: [C-16](clusters/C-16-finalnimagent-payload-server.m
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis (endpoint telemetry; long tail, not one of its eight clusters; no date or host count): Nim implant from 132.243.175[.]158:8008, saved as `iis2.exe`. Vendor spelling `FinalNimAgent.exe`.
 - [Field Effect (via Sophos)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: payload; relayed, confidence medium; Field Effect credits Sophos (IOC table; vantage not stated): file `certutil.exe` downloaded and saved as `iis2.exe`.
 
+### `fontdrvhost.exe`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence low; Datadog IOC table: an observed name of two of the Polygon EtherHiding implant hashes (folder not stated). The name of a Windows system binary, so generic (our note).
+
 ### `gp.exe`
 
 type: file_name · ⚠ Do not block
@@ -2349,11 +2476,23 @@ type: file_name · clusters: [C-16](clusters/C-16-finalnimagent-payload-server.m
 - [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-09; report date 2026-12-11; roles: payload; first-hand, confidence high; Sophos (customer telemetry; report text): name `finalnimagent.exe` was saved as by `certutil` or `curl`, usually run immediately (folder not stated). Field Effect relays this (row `Field Effect (via Sophos)`).
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence high; Acronis (endpoint telemetry; long tail, not one of its eight clusters; no date or host count): name the Nim implant `FinalNimAgent.exe` was saved as (folder not stated).
 
+### `iis2shell.exe`
+
+type: file_name
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence medium; Datadog IOC table (vantage not stated): an observed name of the Polygon EtherHiding implant `c41c842d…` (folder not stated).
+
 ### `iisexpress_worker.exe`
 
 type: file_name
 
 - [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: miner; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-13; recovered from a memory dump): XMRig 6.27.0 with its strings renamed to IIS-like names, run from `ASPNET_Cache` by an attacker using what Unit 42 calls "YK" tooling; it connected over TLS to private relays (ports such as 80, 443 and 3000), not public pools.; first seen 2026-12-13
+
+### `install-1.bat`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: loader; first-hand, confidence low; Datadog: the MinerMonitor and XMRig installer batch file (folder not stated). A generic name (our note); Sophos's IOC CSV lists a file of the same name on 182.255.88[.]100.
 
 ### `install.ps1`
 
@@ -2363,11 +2502,23 @@ type: file_name · ⚠ Do not block
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: loader; first-hand, confidence low; Acronis (endpoint telemetry): installer of the c05 operator (Acronis clustering confidence: high). A common file name on its own; part of C-12, left untagged.
 - [Field Effect (via researchers)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: loader; relayed, confidence low; Field Effect relays unnamed researchers (Update 4; vantage not stated) in wording that matches Huntress's report (our reading): a PowerShell loader. A common file name on its own. Part of the c05 activity (C-12), left untagged.; SAME-EVENT?: Huntress (Field Effect's relay matches Huntress's report; very likely the same incident, not a second one)
 
+### `jer1.exe`
+
+type: file_name
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: loader; first-hand, confidence medium; Datadog IOC table: the WinRAR SFX and NSSM coin-miner installer `1f9c4147…` (folder not stated).
+
 ### `m15.dll`
 
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload; first-hand, confidence low; Huntress (victim telemetry and string analysis; 29 RD Gateway / RD Web Access hosts between 17:16 and 19:15 UTC, date not stated, reported in Update #3): about 8 KB .NET DLL delivered as small base64 chunks over many sessions and reassembled on the host. Per Huntress's reading of its strings it injects into IIS request handling in memory and steals the ASP.NET `machineKey`, including auto-generated keys. A short generic name, so left untagged; this is the C-03 activity.
+
+### `msedge.exe`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence low; Datadog: name under which the exploit command downloads the Polygon EtherHiding backdoor, and an observed name of all three implant hashes. The name of the Microsoft Edge browser binary, so generic (our note).
 
 ### `nem_<8hex>.txt`
 
@@ -2427,11 +2578,23 @@ type: file_name · ⚠ Do not block
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence low; Acronis (endpoint telemetry; long tail of smaller operators; no date or host count): PowerShell reverse shell to 129.226.91[.]205:8081. A short generic name (our note).
 
+### `s.exe`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: tool; first-hand, confidence low; Datadog IOC table: an observed name of the SweetPotato hash `3268f269…`. A short generic name (our note).
+
 ### `sh.aspx`
 
 type: file_name · ⚠ Do not block
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-11; report date 2026-12-11; roles: webshell; relayed, confidence low; Field Effect relays Microsoft (vantage not stated): a web shell name in Microsoft's reported post-exploitation activity. A short generic name.
+
+### `soft.elf`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: miner; first-hand, confidence low; Datadog IOC table: an observed name of the XMRig ELF `b20f39fc…`. A generic name (our note).
 
 ### `svchost.exe_0.b64`
 
@@ -2463,6 +2626,24 @@ type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 type: file_name · ⚠ Do not block · ⚠ pattern, not a literal value
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: webshell; first-hand, confidence low; Acronis (endpoint telemetry): web shells decoded with `certutil` and written to web roots. Vendor spelling `w<hex>.aspx` (length not given). Field Effect's C-08 attempts decode into `C:\inetpub\wwwroot\w<8hex>.aspx`; Acronis does not tie its shells to them (possibly related to C-08, low). The pattern matches any `.aspx` name starting with `w`, so generic (our note).
+
+### `watchdog.vbs`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: persistence; first-hand, confidence low; Datadog: script that restarts the Go backdoor (`1.exe`, `C:\ProgramData\windows-check-tools.exe`) if its process is killed (folder not stated). A generic name (our note).
+
+### `webshell.asp`
+
+type: file_name · ⚠ Do not block
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: webshell; first-hand, confidence low; Datadog IOC table: observed name of the public ASP command web shell `66b1bb67…` (folder not stated). A generic name (our note).
+
+### `xmrig-x64`
+
+type: file_name
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: miner; first-hand, confidence medium; Datadog IOC table: an observed name of the XMRig ELF `b20f39fc…`. The public miner's own name: a match means the tool, not NemesIIS.
 
 ### `zoom.exe`
 
@@ -3081,11 +3262,23 @@ type: other · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: marker; first-hand, confidence high; Acronis (endpoint telemetry: installer output returned through the exploit): final status line of the WinWatchdog installer, after machine-readable lines `ARTEX-P5-RUN|<key>|OK` (or `FAIL`), `ARTEX-P5-LNK|OK`, `ARTEX-P5-FILE|True`, `ARTEX-P5-SIZE|<bytes>` and `ARTEX-P5-PROC|<pid>|<name>|<path>`, which Acronis says "suggests" an automated operator reads the results. Acronis found no link to the open-source ARTEX platform on GitHub beyond the name and treats the prefix as an unexplained string chosen by the operator. Type other because it is an output string.
 
+### `Audisrvv`
+
+type: other
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: other; first-hand, confidence medium; Datadog IOC table: name Datadog gives the NSSM miner installation of `jer1.exe`, without saying what it labels (our reading: likely the NSSM service name, resembling the Windows audio service name `Audiosrv`). Type other because its kind is not stated.
+
 ### `ENDNMSS`
 
 type: other · clusters: [C-08](clusters/C-08-endnmss-webshell-toolset.md) (medium)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: marker; first-hand, confidence medium; Acronis IOC table: listed among the nms "tool markers" (C-11) without saying where it appeared. Field Effect reports the same string first-hand as the end marker of the `%TEMP%\o` output format that defines the C-08 web shell toolset, so a match ties to C-08 first (our reading). Type other because it is a marker string.; ALSO-LINKED: C-11 medium — Acronis lists it among the nms tool markers; the nms recon Acronis describes writes `nms<digits>.txt` instead, so the two activities are only possibly related (low, see C-11 and C-08)
+
+### `GoogleUpdeter`
+
+type: other
+
+- [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: persistence; first-hand, confidence high; Datadog: name of the startup registry entry that starts the Go backdoor at every logon (key and hive not stated). Type other because only the entry name is given; spelled as Datadog spells it.
 
 ### `MoneroOcean`
 
