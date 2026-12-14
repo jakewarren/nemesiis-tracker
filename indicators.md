@@ -7,18 +7,19 @@
 
 | Type | Distinct indicators |
 | --- | --- |
-| ipv4 | 8 |
-| domain | 5 |
-| url | 21 |
+| ipv4 | 13 |
+| domain | 6 |
+| url | 22 |
 | ip_port | 9 |
 | sha256 | 22 |
 | sha1 | 1 |
 | md5 | 3 |
-| file_path | 22 |
+| file_path | 23 |
 | file_name | 16 |
 | scheduled_task | 5 |
 | mutex | 1 |
-| http_header | 4 |
+| http_header | 17 |
+| user_agent | 1 |
 | tox_id | 1 |
 | crypto_key | 1 |
 | dotnet_module | 3 |
@@ -27,7 +28,7 @@
 
 | Cluster | Distinct indicators |
 | --- | --- |
-| C-01 | 40 |
+| C-01 | 57 |
 | C-02 | 4 |
 | C-04 | 3 |
 
@@ -47,17 +48,32 @@ type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress IOC CSV, no description; the report (victim telemetry, one incident) names 129.226.91[.]205:8081 as a PowerShell reverse shell endpoint on a domain controller. Hosting not stated.
 
+### `143.198.171[.]155`
+
+type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source, payload_host; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 2 runs of the same loader kit against IIS sensors on 2026-12-12 (06:25 and 09:27 UTC), each carrying hxxp://143.198.171[.]155/hello.png, its own address, in a random `X-` header; the same URL was also carried by the 2 runs from 64.225.113[.]131 through 11:43 UTC (so last seen is the last run naming it); Lupovis calls it the payload host but did not fetch the payload, so that rests on the URL (our reading); Lupovis does not know what the payload delivers. Lupovis: a DigitalOcean droplet in the US with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-12T06:25Z; last seen 2026-12-12T11:43Z
+
 ### `149.104.111[.]71`
 
 type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload_host; first-hand, confidence medium; Huntress IOC CSV, no description (vantage not stated); the report's IOC table shows it serving the script `x` and `nw.exe`. Hosting not stated.
 
+### `154.201.91[.]13`
+
+type: ipv4
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: scanner; first-hand, confidence medium; Lupovis sensor network: sent only `GET /`, with user agent `nemesiis-cve-2026-142748-c/1.0`, to Confluence, Danfoss and F5 sensors on 11, 12 and 13 December and never went past the check; Lupovis calls it a NemesIIS checker. Hosting not stated by Lupovis; Cloud Innovation address space per our lookup (AFRINIC RDAP, 2026-12-14).; first seen 2026-12-11; last seen 2026-12-13
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: at 07:02 UTC on 2026-12-11 this address, with user agent `nemesiis-cve-2026-142748-c/1.0`, exploited the server and installed a GX bot implant, a different kit from the Sorry loader (Lupovis). No implant hash or C2 is given. Hosting not stated by Lupovis; Cloud Innovation address space per our lookup (AFRINIC RDAP, 2026-12-14).; first seen 2026-12-11T07:02Z
+
 ### `168.144.137[.]247`
 
 type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Unit 42 IOC table for Sorry ransomware delivered through NemesIIS (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): exploit source of the 2026-12-12 Sorry intrusion. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Unit 42 IOC table for Sorry ransomware delivered through NemesIIS (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): exploit source of the 2026-12-12 Sorry intrusion. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 3 runs of the loader kit against SharePoint, IIS and Ivanti service management sensors on 2026-12-13 between 08:25 and 10:49 UTC, each still pointing at hxxp://198.211.104[.]54/data.js (Lupovis's key findings say until 10:50). Lupovis calls it the server that infected the public Exchange case. Lupovis: a DigitalOcean droplet in Singapore with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-13T08:25Z; last seen 2026-12-13T10:49Z
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: source of the 57 exploit requests at 04:30 UTC on 2026-12-12 that carried the payload URL in header `X-ATOUXL` (a DigitalOcean server in Lupovis's retelling); the first `.sorry` file appeared about 7 seconds after the first request.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `194.36.178[.]241`
 
@@ -70,13 +86,21 @@ type: ipv4
 type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress (sample analysis): beacon target of the encryptor's SendInfo routine, which sends a raw HTTP `GET /favicon.ico` with a spoofed `Host: google[.]com` and a User-Agent beginning `Chrome-`. The port was not recovered; the author calls the idea that host data or key material rides in the User-Agent their own inference. Hosting not stated by Huntress; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: payload_host, c2, exploit_source; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says payload host and encryptor communication, also an exploit source. It served `data.js` (hxxp://198.211.104[.]54/data.js), the encryptor beacons progress to it as `/favicon.ico` requests with status, host name and user name in the User-Agent, and on 2026-12-13 the exploit requests of what Unit 42 calls the Sorry operator came directly from it. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12; last seen 2026-12-13
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: payload_host, c2, exploit_source; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says payload host and encryptor communication, also an exploit source. It served `data.js` (hxxp://198.211.104[.]54/data.js), the encryptor beacons progress to it as `/favicon.ico` requests with status, host name and user name in the User-Agent, and on 2026-12-13 the exploit requests of what Unit 42 calls the Sorry operator came directly from it. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12; last seen 2026-12-13; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source, payload_host; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 6 runs of the 57-request loader kit against IIS, Ivanti service management and SharePoint sensors, 2026-12-11T22:18Z to 2026-12-12T22:04Z, each carrying its own payload URL hxxp://198.211.104[.]54/data.js in a random `X-` header; the same URL was also carried by the 3 runs from 168.144.137[.]247 through 2026-12-13T10:49Z (so last seen is the last run naming it); Lupovis calls it the payload host; it did not fetch the payload, so that rests on the URL and the public case (our reading). Lupovis reads its 04:51 run, 21 minutes into the public infection, as the operator spraying while the Exchange server was being encrypted (Lupovis's reading). Lupovis: a DigitalOcean droplet in the US with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-11T22:18Z; last seen 2026-12-13T10:49Z
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: payload_host; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: on 2026-12-12 at 04:30 UTC the server fetched hxxp://198.211.104[.]54/data.js after a NemesIIS request from a DigitalOcean server (168.144.137[.]247), before Sorry ransomware ran; r3nzsec's diagram shows the loader pointing at this address. Not this source's own sighting.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `38.102.85[.]181`
 
 type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress (victim telemetry): host associated with `Invoke-ConPtyShell` interactive reverse-shell activity. Huntress does not give its exact role (our reading: likely the reverse-shell endpoint). Hosting not stated.
+
+### `43.240.222[.]129`
+
+type: ipv4
+
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; relayed, confidence medium; Lupovis lists it among the indicators of researcher r3nzsec's Exchange trap case, with ports 8181 and 1999, and never saw it itself; Lupovis gives no role, activity or date: an attacker-run service in that case is our reading. Hosting not stated; Inner Mongolia Ruitong Network Technology address space per our lookup (APNIC RDAP, 2026-12-14).
 
 ### `45.39.198[.]18`
 
@@ -90,6 +114,18 @@ type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-11; report date 2026-12-12; roles: payload_host; first-hand, confidence medium; Huntress IOC CSV (added 2026-12-11, not in the report): source of `1.ps1` (SHA-256 802d0178d4577b71094561bf590cb682c0fb4fcb8d5797e6ad4c2ade4f23edb9). Vantage not stated; hosting not stated.
 
+### `64.225.113[.]131`
+
+type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 2 runs of the same loader kit against IIS sensors on 2026-12-12 (10:09 and 11:43 UTC), each pointing at hxxp://143.198.171[.]155/hello.png. Lupovis: a DigitalOcean droplet in the US with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-12T10:09Z; last seen 2026-12-12T11:43Z
+
+### `85.155.14[.]17`
+
+type: ipv4
+
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: code execution and a hunt for secrets (`web.config`, `.env`, `secrets.json`, `set`) from this address at 00:47 UTC on 2026-12-12, before the Sorry attack; Lupovis does not tie it to the Sorry run and never saw the address itself. Hosting not stated; SolidCore Hosting LTD address space per our lookup (RIPE RDAP, 2026-12-14).; first seen 2026-12-12T00:47Z
+
 ## domain
 
 ### `c05[.]45-39-198-18[.]sslip[.]io`
@@ -97,6 +133,12 @@ type: ipv4
 type: domain
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress (victim telemetry): C2 hostname of the `install.ps1` loader. An sslip[.]io wildcard-DNS name that resolves to the address in its label, 45.39.198[.]18 (our note): block the full hostname, not `sslip[.]io`.
+
+### `d[.]yuetu[.]xin`
+
+type: domain
+
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; relayed, confidence medium; Lupovis lists it among the indicators of researcher r3nzsec's Exchange trap case and never saw it itself; Lupovis gives no role (hence `other`), activity or date: attacker-run infrastructure in that case is our reading, which is why it is `safe_to_block` yes.
 
 ### `google[.]com`
 
@@ -141,6 +183,12 @@ type: url
 type: url
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: download_url; first-hand, confidence medium; Huntress IOC table and CSV (vantage not stated): served `netsrv.exe` (SHA-256 30f1d6969e87afd2412be26dcd1bf2327345a76f718c40bddd5691f6123d28a2); Huntress says the batch script `f` installs the `netsrv` miner.
+
+### `hxxp://143.198.171[.]155/hello.png`
+
+type: url · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: download_url; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): payload URL carried in a random `X-` header in 4 runs of the loader kit from 143.198.171[.]155 and 64.225.113[.]131 on 2026-12-12, 06:25 to 11:43 UTC. Going by the code, Lupovis says it is a .NET assembly exposing a class named `D` and the `.png` name is a disguise; Lupovis does not know what it delivers. Vendor spelling hxxp://143.198.171[.]155/hello.png.; first seen 2026-12-12T06:25Z; last seen 2026-12-12T11:43Z
 
 ### `hxxp://149.104.111[.]71/nw.exe`
 
@@ -206,7 +254,9 @@ type: url
 
 type: url · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: download_url; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says referenced in exploit requests. The injected code reads this payload URL from a custom request header and downloads it; `data.js` is a .NET assembly served as JavaScript that carries the encrypted encryptor and the MSBuild project template. Vendor spelling `hxxp://198.211.104[.]54/data[.]js`.; first seen 2026-12-12; last seen 2026-12-13
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: download_url; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says referenced in exploit requests. The injected code reads this payload URL from a custom request header and downloads it; `data.js` is a .NET assembly served as JavaScript that carries the encrypted encryptor and the MSBuild project template. Vendor spelling `hxxp://198.211.104[.]54/data[.]js`.; first seen 2026-12-12; last seen 2026-12-13; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: download_url; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): payload URL carried in a random `X-` request header in 9 runs of the loader kit (6 from 198.211.104[.]54, 3 from 168.144.137[.]247), 2026-12-11T22:18Z to 2026-12-13T10:49Z. The injected VB downloads it with `WebClient().DownloadData` and runs it in memory with `Assembly.Load(bytes).CreateInstance("D")`; going by the code, Lupovis says it is a .NET assembly exposing a class named `D`, and the `.js` name is a disguise. Vendor spelling hxxp://198.211.104[.]54/data.js.; first seen 2026-12-11T22:18Z; last seen 2026-12-13T10:49Z
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: download_url; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: the server fetched this URL at 04:30 UTC on 2026-12-12 after the exploit request; two `MSBuild.exe` processes then started as SYSTEM and Sorry ransomware encrypted files.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `hxxp://38.242.137[.]130:7000/get/J4I2BWp1pD/netsrv.exe`
 
@@ -510,14 +560,20 @@ type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
-- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader, staging_path; first-hand, confidence high; Huntress (victim telemetry and sample analysis): MSBuild project run by the scheduled task, a `CodeTaskFactory` inline task that AES-256-decrypts a .NET DLL and loads it with `Assembly.Load`, so the DLL stays off disk. Vendor spelling `C:\ProgramData\DeviceHealth_[10 hex characters]\project.xml`.; first seen 2026-12-12; VARIANT: the IOC table says the contents of the on-disk `project.xml` were not recovered, while Update #8 analyses a copy unpacked from `payload.dat` (SHA-256 f0b037e52231c4e83a0eedac7662ff5dd968239dd24732b560eaecc45f0cc4bd), Huntress; likely reason: the loader deletes the on-disk file (anti-forensics)
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: loader, staging_path; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): MSBuild project file that loads the encryptor; Unit 42 says the staging files are deleted almost immediately. Vendor spelling `C:\ProgramData\DeviceHealth_<10 hex characters>\project.xml`.; first seen 2026-12-12
+- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader, staging_path; first-hand, confidence high; Huntress (victim telemetry and sample analysis): MSBuild project run by the scheduled task, a `CodeTaskFactory` inline task that AES-256-decrypts a .NET DLL and loads it with `Assembly.Load`, so the DLL stays off disk. Vendor spelling `C:\ProgramData\DeviceHealth_[10 hex characters]\project.xml`.; first seen 2026-12-12; VARIANT: the IOC table says the contents of the on-disk `project.xml` were not recovered, while Update #8 analyses a copy unpacked from `payload.dat` (SHA-256 f0b037e52231c4e83a0eedac7662ff5dd968239dd24732b560eaecc45f0cc4bd), Huntress; likely reason: the loader deletes the on-disk file (anti-forensics); VARIANT: Lupovis, relaying r3nzsec, spells the same file `C:\ProgramData\DeviceHealth_<any>\project.xml` (vendor `DeviceHealth_*`); different precision, not a different artifact
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: loader, staging_path; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): MSBuild project file that loads the encryptor; Unit 42 says the staging files are deleted almost immediately. Vendor spelling `C:\ProgramData\DeviceHealth_<10 hex characters>\project.xml`.; first seen 2026-12-12; VARIANT: Lupovis, relaying r3nzsec, spells the same file `C:\ProgramData\DeviceHealth_<any>\project.xml` (vendor `DeviceHealth_*`); different precision, not a different artifact; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
 
 ### `C:\ProgramData\DeviceHealth_<10hex>\task.xml`
 
 type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: staging_path; first-hand, confidence high; Huntress (victim telemetry): task definition imported with `schtasks.exe /Create /XML`; the 10 hex characters match the task name. Vendor spelling `C:\ProgramData\DeviceHealth_[10 hex characters]\task.xml`.; first seen 2026-12-12
+
+### `C:\ProgramData\DeviceHealth_<any>\project.xml`
+
+type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: loader, staging_path; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: project files of the two `MSBuild.exe` processes that started as SYSTEM as children of `w3wp.exe` and ran the encryptor. Vendor spelling `C:\ProgramData\DeviceHealth_*\project.xml` (`<any>` stands for `*`); Lupovis also advises hunting for MSBuild project files there.; first seen 2026-12-12; VARIANT: Huntress and Unit 42 spell the same file `C:\ProgramData\DeviceHealth_<10hex>\project.xml`; different precision, not a different artifact; their spelling is the more specific match; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `C:\ProgramData\DeviceHealth_marker_9ed200e6d1.txt`
 
@@ -616,7 +672,8 @@ type: file_name · clusters: [C-02](clusters/C-02-etherhiding-python-backdoor.md
 type: file_name · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: marker; first-hand, confidence medium; Huntress (victim telemetry): extension the ransomware gives encrypted files, including IIS logs (`log.sorry`); the IOC table lists it as both `.sorry` and `*.sorry` (`<any>` stands for the original file name). Temporary names `.tmpab` and `.tmpac` appear during encryption.; first seen 2026-12-12
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: marker; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server): extension of encrypted files; each file is first written to a temporary `.tmpab` file (`.tmpac` for configuration files) and then renamed. Unit 42 lists it as `.sorry` and says the extension and the ransom note match the Sorry ransomware family, which emerged in 2026 (a family match, not an actor).; first seen 2026-12-12; last seen 2026-12-13
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: marker; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server): extension of encrypted files; each file is first written to a temporary `.tmpab` file (`.tmpac` for configuration files) and then renamed. Unit 42 lists it as `.sorry` and says the extension and the ransom note match the Sorry ransomware family, which emerged in 2026 (a family match, not an actor).; first seen 2026-12-12; last seen 2026-12-13; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: marker; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: the first `.sorry` file appeared about 7 seconds after the first exploit request, and Windows logged 46,833 distinct `.sorry` file paths over the next 52 minutes. Vendor spelling `.sorry`.; first seen 2026-12-12; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `Chrome-2.exe`
 
@@ -641,7 +698,8 @@ type: file_name · ⚠ Do not block
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: ransom_note; first-hand, confidence low; Huntress (sample analysis): ransom note the encryptor writes to directories. A common legitimate file name, so match it only together with other activity; the encryptor itself skips files named `README.md` and `info.txt`. Part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: ransom_note; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server): name of the ransom note, which contains a qTox contact ID (note SHA-256 c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe). A common legitimate file name; part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: ransom_note; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server): name of the ransom note, which contains a qTox contact ID (note SHA-256 c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe). A common legitimate file name; part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: ransom_note; relayed, confidence low; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: ransom notes named `README.md` appeared during encryption. A common legitimate file name (Lupovis's hunt matches it only when `MSBuild.exe` writes it); part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `ROUTE.EXE`
 
@@ -749,7 +807,14 @@ type: mutex · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): request header that carries the payload URL to the injected code in the 2026-12-12 Sorry attack. Unit 42 says the header name changes every run (also `X-BEEWOS`, `X-XPRKPD`, `X-JBWHIR`) and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): request header that carries the payload URL to the injected code in the 2026-12-12 Sorry attack. Unit 42 says the header name changes every run (also `X-BEEWOS`, `X-XPRKPD`, `X-JBWHIR`) and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.; first seen 2026-12-12; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: the random header that carried the payload URL hxxp://198.211.104[.]54/data.js in the 57 requests from 168.144.137[.]247 at 04:30 UTC on 2026-12-12, as shown in r3nzsec's diagram. Unit 42 and Lupovis say the name changes every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
+
+### `X-Aedoyf`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 168.144.137[.]247 against a SharePoint sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-13T08:25Z
 
 ### `X-BEEWOS`
 
@@ -757,17 +822,98 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
 
+### `X-Bjgzpx`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 168.144.137[.]247 against an Ivanti service management sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-13T10:49Z
+
+### `X-Cjpqda`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T22:00Z
+
+### `X-Dgyfrw`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against a SharePoint sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T22:04Z
+
+### `X-Eixfyy`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://143.198.171[.]155/hello.png in the run from 64.225.113[.]131 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T10:09Z
+
+### `X-Ejqtgq`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-11T22:18Z
+
+### `X-Eqteck`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://143.198.171[.]155/hello.png in the run from 143.198.171[.]155 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T06:25Z
+
+### `X-Fakkpz`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 168.144.137[.]247 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-13T08:31Z
+
+### `X-Iftlma`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://143.198.171[.]155/hello.png in the run from 64.225.113[.]131 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T11:43Z
+
+### `X-Ilhlbc`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://143.198.171[.]155/hello.png in the run from 143.198.171[.]155 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T09:27Z
+
 ### `X-JBWHIR`
 
 type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
 
+### `X-Mzlvcq`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T19:59Z
+
+### `X-Uvkuwv`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against an IIS sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T04:51Z
+
 ### `X-XPRKPD`
 
 type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
+
+### `X-Yrlnbq`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): name of the random request header that carried the payload URL hxxp://198.211.104[.]54/data.js in the run from 198.211.104[.]54 against an Ivanti service management sensor. Lupovis says the name is six random letters that change every run, so it serves retro-hunting, not new runs.; first seen 2026-12-12T20:16Z
+
+## user_agent
+
+### `nemesiis-cve-2026-142748-c/1.0`
+
+type: user_agent
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: marker; first-hand, confidence medium; Lupovis sensor network: user agent of the `GET /` checks that 154.201.91[.]13 sent to Confluence, Danfoss and F5 sensors on 11, 12 and 13 December; Lupovis calls the sender a NemesIIS checker. A self-named checker that may be a shared or public tool (our note).; first seen 2026-12-11; last seen 2026-12-13
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: marker; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: user agent of the requests from 154.201.91[.]13 that exploited the server at 07:02 UTC on 2026-12-11 and installed a GX bot implant.; first seen 2026-12-11T07:02Z
 
 ## tox_id
 
@@ -792,7 +938,8 @@ type: crypto_key · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 type: dotnet_module · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
-- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: encryptor; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): in-memory encryptor loaded by the MSBuild inline task; no ransomware executable is written to disk.; first seen 2026-12-12; last seen 2026-12-13; VARIANT: Huntress names the same encryptor `FileEncryptor20.dll`; different precision; match both
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: encryptor; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): in-memory encryptor loaded by the MSBuild inline task; no ransomware executable is written to disk.; first seen 2026-12-12; last seen 2026-12-13; VARIANT: Huntress names the same encryptor `FileEncryptor20.dll`; different precision; match both; SAME-EVENT?: Lupovis (via r3nzsec) (r3nzsec's 2026-12-12 Exchange trap case; see C-01)
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: encryptor; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: r3nzsec's Defender saw `FileEncryptor20` in both `MSBuild.exe` processes; Lupovis says it is loaded in memory.; first seen 2026-12-12; VARIANT: Huntress names the same encryptor `FileEncryptor20.dll`; different precision; match both; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `FileEncryptor20.dll`
 
@@ -849,6 +996,7 @@ type: command_line
 type: command_line · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: other; first-hand, confidence low; Huntress (victim telemetry and sample analysis): SQL Server service stop run as SYSTEM by the encryptor so database files unlock; the payload analysis spells it `net.exe stop MSSQLSERVER`. A common administrative command on its own; part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12
+- [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: other; relayed, confidence low; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: run before encryption to stop SQL Server; MySQL is stopped through `wmic` (command not given). A common administrative command; part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
 ### `schtasks.exe /Delete /TN \Microsoft\Windows\DeviceHealth\D<10hex> /F`
 
