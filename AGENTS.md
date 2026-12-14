@@ -31,7 +31,7 @@ Every step is required. Run one ingest at a time.
 
 ### Reading and verbatim copies
 
-**Reading.** If the owner gave you a saved copy, read that. Otherwise use the first method that gives a complete read, and try the next only if it fails or leaves parts unread (truncation, collapsed sections): (a) your own web fetch tool, (b) a browser tool, (c) `https://markdown.new/<full report URL>`, which returns the page as Markdown (verified 2026-12-13). List anything still unread (images, truncated parts, blocked files) under `## Could not read` in the PR description.
+**Reading.** If the owner gave you a saved copy, read that; it overrides the methods below. Otherwise use the first method that gives a complete read, and try the next only if it fails or leaves parts unread (truncation, collapsed sections): (a) your own web fetch tool, (b) a browser tool, (c) `https://markdown.new/<full report URL>`, which returns the page as Markdown (verified 2026-12-13). List anything still unread (images, truncated parts, blocked files) under `## Could not read` in the PR description.
 
 **Values.** Indicator values come only from a **verbatim copy** saved in `sources/`, never from a fetch tool that returns a model's summary: summaries have returned shortened hashes. Make ONE copy per document (the report and each attached file) with the first method below that captures the values. The later methods are fallbacks for when an earlier one fails (for example a challenge page); do not run them all.
 

@@ -312,12 +312,14 @@ Sections:
    0. Start from an up-to-date `main`. If another ingest PR is open, stop and tell
       the owner (exception: the v1 seed PRs, see §6.10).
    1. Read the whole report: every update, table and footnote, plus attached IOC
-      files and rule gists. Fetch in this order, moving on only when the previous
-      method fails or leaves parts unread: (a) the agent's web fetch tool, (b) a
+      files and rule gists. Use the first fetch method that gives a complete read,
+      trying the next only if it fails or leaves parts unread: (a) the agent's web fetch tool, (b) a
       browser tool, (c) the page via https://markdown.new. A saved copy from the owner
       overrides all three. Record anything you still could not read (images,
       truncation, blocked fetches). Take indicator values only from a verbatim copy
-      saved in `sources/`:
+      saved in `sources/`: one copy per document, made with the first of these methods
+      that captures the values. The later methods are fallbacks for when an earlier one
+      fails; do not run them all.
       - curl or Python urllib HTML
       - a raw GitHub file, linked by commit permalink
       - browser page text
