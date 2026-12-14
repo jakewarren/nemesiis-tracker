@@ -7,25 +7,25 @@
 
 | Type | Distinct indicators |
 | --- | --- |
-| ipv4 | 18 |
+| ipv4 | 39 |
 | domain | 10 |
-| url | 29 |
-| ip_port | 13 |
-| sha256 | 27 |
-| sha1 | 1 |
-| md5 | 3 |
-| file_path | 33 |
+| url | 30 |
+| ip_port | 14 |
+| sha256 | 28 |
+| sha1 | 2 |
+| md5 | 4 |
+| file_path | 34 |
 | file_name | 33 |
 | scheduled_task | 9 |
 | registry_key | 3 |
 | mutex | 1 |
-| http_header | 20 |
-| user_agent | 2 |
+| http_header | 21 |
+| user_agent | 7 |
 | tox_id | 1 |
 | crypto_key | 1 |
 | dotnet_module | 3 |
-| command_line | 29 |
-| other | 7 |
+| command_line | 34 |
+| other | 11 |
 
 | Cluster | Distinct indicators |
 | --- | --- |
@@ -36,6 +36,7 @@
 | C-06 | 19 |
 | C-07 | 6 |
 | C-08 | 4 |
+| C-09 | 10 |
 
 ## Bulk lists
 
@@ -46,6 +47,12 @@ Full lists are in [indicators-bulk.csv](indicators-bulk.csv).
 | [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) | 6 | 2026-12-12 |
 
 ## ipv4
+
+### `104.248.167[.]239`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Added on 2026-12-11.
 
 ### `129.226.91[.]205`
 
@@ -81,6 +88,12 @@ type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 - [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 3 runs of the loader kit against SharePoint, IIS and Ivanti service management sensors on 2026-12-13 between 08:25 and 10:49 UTC, each still pointing at hxxp://198.211.104[.]54/data.js (Lupovis's key findings say until 10:50). Lupovis calls it the server that infected the public Exchange case. Lupovis: a DigitalOcean droplet in Singapore with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-13T08:25Z; last seen 2026-12-13T10:49Z
 - [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: source of the 57 exploit requests at 04:30 UTC on 2026-12-12 that carried the payload URL in header `X-ATOUXL` (a DigitalOcean server in Lupovis's retelling); the first `.sorry` file appeared about 7 seconds after the first request.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
+### `169.197.142[.]15`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
 ### `179.43.175[.]22`
 
 type: ipv4
@@ -108,6 +121,30 @@ type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 - [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source, payload_host; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 6 runs of the 57-request loader kit against IIS, Ivanti service management and SharePoint sensors, 2026-12-11T22:18Z to 2026-12-12T22:04Z, each carrying its own payload URL hxxp://198.211.104[.]54/data.js in a random `X-` header; the same URL was also carried by the 3 runs from 168.144.137[.]247 through 2026-12-13T10:49Z (so last seen is the last run naming it); Lupovis calls it the payload host; it did not fetch the payload, so that rests on the URL and the public case (our reading). Lupovis reads its 04:51 run, 21 minutes into the public infection, as the operator spraying while the Exchange server was being encrypted (Lupovis's reading). Lupovis: a DigitalOcean droplet in the US with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-11T22:18Z; last seen 2026-12-13T10:49Z
 - [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: payload_host; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: on 2026-12-12 at 04:30 UTC the server fetched hxxp://198.211.104[.]54/data.js after a NemesIIS request from a DigitalOcean server (168.144.137[.]247), before Sorry ransomware ran; r3nzsec's diagram shows the loader pointing at this address. Not this source's own sighting.; first seen 2026-12-12T04:30Z; SAME-EVENT?: Unit 42 (its 2026-12-12 Sorry intrusion on an Exchange server, its honeypot per its 2026-12-13 update; see C-01)
 
+### `211.167.49[.]15`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Added on 2026-12-11.
+
+### `23.166.88[.]129`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `23.166.88[.]228`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `23.166.88[.]28`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
 ### `23.166.88[.]6`
 
 type: ipv4 · ⚠ Do not block
@@ -121,11 +158,48 @@ type: ipv4
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress (victim telemetry): host associated with `Invoke-ConPtyShell` interactive reverse-shell activity. Huntress does not give its exact role (our reading: likely the reverse-shell endpoint). Hosting not stated.; SAME-EVENT?: Field Effect (via researchers) (Field Effect relays unnamed researchers in wording that matches this report; very likely the same incident, not a second one)
 - [Field Effect (via researchers)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: c2; relayed, confidence medium; Field Effect relays unnamed researchers (Update 4 and IOC table; vantage not stated) in wording that matches Huntress's report (our reading): Invoke-ConPtyShell host. Hosting not stated.; SAME-EVENT?: Huntress (Field Effect's relay matches Huntress's report; very likely the same incident, not a second one)
 
+### `38.107.226[.]234`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
 ### `38.114.120[.]119`
 
 type: ipv4 · ⚠ Do not block
 
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Field Effect reports the same address (its own row).
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Field Effect (IIS logs and endpoint telemetry of one exploited server): at 2026-12-09T09:47Z sent `cmd /c echo NEMESIIS-RCE:88s49DGP-%USERNAME%&whoami` to several WinSxS folder paths; 404s for absent builds, HTTP 200 for the installed one, which ran the command. Field Effect advises blocking it. A check only, with no payload reported (our reading). Hosting not stated.; first seen 2026-12-09T09:47Z
+
+### `38.143.66[.]60`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `38.33.137[.]165`
+
+type: ipv4 · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: payload_host, c2; first-hand, confidence medium; Rapid7 (telemetry from impacted customers, "some environments"; Rapid7 acquired and analysed the scripts and beacon): serves the PowerShell loader on port 30858 and is the beacon C2 on port 21053 (per its configuration). Rapid7's prose garbles the defanged address as `38[.]33[.1]37[.]165`; the IOC list and configuration give 38.33.137[.]165. Hosting not stated.
+
+### `38.75.137[.]171`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `38.91.106[.]108`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `38.91.107[.]112`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. The versions archived on 2026-12-10 and 2026-12-11 spell it `38.91.107.[.]112` (a defanging typo, our reading).
 
 ### `43.240.222[.]129`
 
@@ -159,11 +233,65 @@ type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 - [Lupovis](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Lupovis sensor network (exploit requests its sensors received; Lupovis did not fetch the payloads): exploit source of 2 runs of the same loader kit against IIS sensors on 2026-12-12 (10:09 and 11:43 UTC), each pointing at hxxp://143.198.171[.]155/hello.png. Lupovis: a DigitalOcean droplet in the US with only ports 22 and 80 open and the stock Apache2 Ubuntu page on port 80.; first seen 2026-12-12T10:09Z; last seen 2026-12-12T11:43Z
 
+### `64.227.29[.]56`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Added on 2026-12-11.
+
+### `67.220.7[.]79`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence low; Rapid7 IOC list, under "Threat actor source IP addresses", from 2026-12-09 (vantage not stated). On 2026-12-11 Rapid7 corrected the entry to 67.220.72[.]79. Hosting not stated.; WITHDRAWN 2026-12-11: corrected to 67.220.72[.]79
+
+### `67.220.72[.]79`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Rapid7 added it on 2026-12-11 as a correction of 67.220.7[.]79.
+
+### `67.220.73[.]34`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `67.220.85[.]202`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `68.164.5[.]119`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `68.168.29[.]21`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
+### `68.168.29[.]23`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated.
+
 ### `85.155.14[.]17`
 
 type: ipv4
 
 - [Lupovis (via r3nzsec)](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader); first reported 2026-12-13; report date 2026-12-13; roles: exploit_source; relayed, confidence medium; Lupovis relays researcher r3nzsec's timeline of an Exchange server r3nzsec runs as a trap: code execution and a hunt for secrets (`web.config`, `.env`, `secrets.json`, `set`) from this address at 00:47 UTC on 2026-12-12, before the Sorry attack; Lupovis does not tie it to the Sorry run and never saw the address itself. Hosting not stated; SolidCore Hosting LTD address space per our lookup (RIPE RDAP, 2026-12-14).; first seen 2026-12-12T00:47Z
+
+### `91.224.92[.]155`
+
+type: ipv4 · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: exploit_source; first-hand, confidence medium; Rapid7 IOC list, under "Threat actor source IP addresses" (vantage not stated; our reading: sources of exploit requests in Rapid7 customer environments). Rapid7 does not say what each address sent or whether it delivered a payload. Hosting not stated. Added on 2026-12-11.
 
 ## domain
 
@@ -345,6 +473,12 @@ type: url · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (low)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: download_url; first-hand, confidence medium; Huntress IOC table and CSV (vantage not stated): served `netsrv.exe` (SHA-256 29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa); Huntress says the batch script `f` installs the `netsrv` miner.
 
+### `hxxp://38.33.137[.]165:30858/Wmdrb`
+
+type: url · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: download_url; first-hand, confidence medium; Rapid7 (telemetry from impacted customers, "some environments"; Rapid7 acquired and analysed the scripts and beacon): script that PowerShell `(IEX ((new-object net.webclient).downloadstring(...)))` fetched and ran; an obfuscated loader that runs a second-stage PowerShell shellcode runner in memory, which injects a Cobalt Strike beacon. Rapid7 writes the scheme `hxxp[://]` and leaves the address undefanged.
+
 ### `hxxp://45.248.9[.]172:8518/image/tools/cve.exe`
 
 type: url
@@ -482,6 +616,12 @@ type: ip_port · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (l
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload_host; first-hand, confidence medium; Huntress IOC CSV, no description (vantage not stated); the report's IOC table shows it serving `netsrv.exe`. Hosting not stated.
 
+### `38.33.137[.]165:21053`
+
+type: ip_port · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence medium; Rapid7 beacon configuration (sample analysis): Cobalt Strike 4.4 `windows-beacon_http-reverse_http` C2, given as `Server` 38.33.137[.]165 and `Port` 21053 in separate fields (joined by us). Hosting not stated.
+
 ### `45.248.9[.]172:8518`
 
 type: ip_port
@@ -537,6 +677,12 @@ type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (lo
 type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (medium)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): batch script `f` that installs the `netsrv` miner and its `tesst.json` config; served from hxxp://180.71.194[.]241:4999/s and hxxp://59.96.60[.]100:6767/f.
+
+### `49802358d111c1e28a9919f50cc3e42f146381ec27bf3135c32035866ff3f377`
+
+type: sha256 · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: loader; first-hand, confidence high; Rapid7 (sample analysis): hash of `Wmdrb`, the obfuscated PowerShell loader fetched from hxxp://38.33.137[.]165:30858/Wmdrb, which runs a shellcode runner that injects the C-09 Cobalt Strike beacon.
 
 ### `5ca0e85ccae777ee3e0ffcf3588bc7fe03229753f4e9e49331426ef7a28c1257`
 
@@ -662,6 +808,12 @@ type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 ## sha1
 
+### `184c24db0ae29cc0411c4e69675a94f40c16c224`
+
+type: sha1 · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: loader; first-hand, confidence high; Rapid7 (sample analysis): hash of `Wmdrb`, the obfuscated PowerShell loader fetched from hxxp://38.33.137[.]165:30858/Wmdrb, which runs a shellcode runner that injects the C-09 Cobalt Strike beacon.
+
 ### `93b2fbc10a13f1ae7f7d2a7fca187e70ccf5724d`
 
 type: sha1 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
@@ -675,6 +827,12 @@ type: sha1 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress (sample analysis): MD5 of `payload.dat`, the ransomware bundle the SOC pulled from an incident.; first seen 2026-12-12
+
+### `46c4c75c8187157b3ba1fdfa649a0ed0`
+
+type: md5 · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: loader; first-hand, confidence high; Rapid7 (sample analysis): hash of `Wmdrb`, the obfuscated PowerShell loader fetched from hxxp://38.33.137[.]165:30858/Wmdrb, which runs a shellcode runner that injects the C-09 Cobalt Strike beacon.
 
 ### `616655b9a3f6735e58eaa828ef63c94f`
 
@@ -713,6 +871,12 @@ type: file_path · ⚠ pattern, not a literal value
 type: file_path · clusters: [C-08](clusters/C-08-endnmss-webshell-toolset.md) (medium) · ⚠ pattern, not a literal value
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: staging_path; first-hand, confidence medium; Field Effect (victim telemetry): Base64 copy of the web shell that `certutil -decode` decodes into the web root and that the command then deletes; Field Effect says a leftover file indicates a web shell write attempt.
+
+### `%windir%\sysnative\werfault.exe`
+
+type: file_path · ⚠ Do not block · ⚠ pattern, not a literal value
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence low; Rapid7 beacon configuration (sample analysis): x64 `SpawnTo` process into which the C-09 beacon injects. A legitimate Windows binary. Rapid7's prose labels it `pawnto_x64`.
 
 ### `ASPNET_Cache`
 
@@ -804,6 +968,7 @@ type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) 
 type: file_path · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: staging_path; first-hand, confidence medium; Huntress (victim telemetry, seen across many endpoints but not all): command-output file the loader writes and reads back through a web request; the same name appears in the IIS log read-back path. Vendor spelling `C:\Windows\TEMP\o_[a-z0-9]{6}.txt` (six lowercase letters or digits); the IOC CSV also carries a truncated `C:\Windows\TEMP\o_[6`.
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: staging_path; first-hand, confidence medium; Rapid7 (telemetry from impacted customers): output file of the machine-key collection command; it was retrieved (Rapid7 does not say by whom). Vendor spelling `o_<6 chars>`, character set not given; the sample is `C:\WINDOWS\TEMP\o_yvsho6.txt`.
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: staging_path; first-hand, confidence medium; Field Effect (victim telemetry): output file of an arithmetic check (Variant F) and of hands-on discovery commands run one at a time on one server. Vendor spelling "C:\Windows\TEMP\o_ followed by six random characters and .txt"; Field Effect does not give the character set.
 
 ### `C:\Windows\Temp\H_<6hex>\<any>.txt`
@@ -1169,6 +1334,7 @@ type: registry_key
 type: registry_key · ⚠ Do not block
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-09; report date 2026-12-11; roles: target; first-hand, confidence low; Field Effect (victim telemetry; described in Update 3, observed first-hand by Update 6): legitimate key where ASP.NET stores automatically generated machine keys; the machine-key theft command queries it with `reg query ... /s` from the IIS worker. Legitimate on its own.
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: target; first-hand, confidence low; Rapid7 (telemetry from impacted customers): legitimate key where ASP.NET stores auto-generated machine keys; the machine-key collection command queries it with `reg query ... /s`, and Rapid7 says the output held the full `AutoGenKeyV4` key. Legitimate on its own.
 
 ### `HKLM\Software\Microsoft\Windows\CurrentVersion\Run\WinComponent`
 
@@ -1185,6 +1351,12 @@ type: mutex · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: marker; first-hand, confidence medium; Huntress (sample analysis): single-instance mutex of the encryptor `FileEncryptor20.dll`.; first seen 2026-12-12
 
 ## http_header
+
+### `Cookie: 8VN_9UCLRGUJLNXY5V9DBPGQ9GRK18AKHEBY=<any>`
+
+type: http_header · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium) · ⚠ pattern, not a literal value
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence high; Rapid7 beacon configuration (sample analysis): cookie that carries the beacon metadata in the GET requests of the C-09 beacon. Vendor spelling `<XOR + NetBIOS uppercase Metadata>`.
 
 ### `X-ATOUXL`
 
@@ -1315,6 +1487,36 @@ type: user_agent · ⚠ Do not block
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence low; Field Effect (IIS logs of one exploited server): browser user agent sent by both exploit sources, 23.166.88[.]6 and 38.114.120[.]119, about 50 minutes apart with different payloads; Field Effect says legitimate browsers also use it, so correlate with exploit request patterns, and reads the pair as consistent with shared exploit tooling rather than one operator.; first seen 2026-12-09T08:56Z; last seen 2026-12-09T09:47Z
 
+### `Mozilla/5.0 (Windows; U; Windows NT 5.1; fr; rv:1.9.2) Gecko/20100115 Firefox/3.6`
+
+type: user_agent · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence low; Rapid7 (beacon configuration and analysis): user agent the Cobalt Strike beacon of C-09 sends with its GET and POST requests to 38.33.137[.]165. An old Firefox 3.6 browser string, legitimate on its own (our note).
+
+### `NemesIIS-Key-Go/1.0`
+
+type: user_agent
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: marker; first-hand, confidence medium; Rapid7 IOC list, under "User Agents" (added 2026-12-11; vantage not stated): Rapid7 does not say which requests or addresses sent it. A self-named NemesIIS tool, which may be shared or public (our note).
+
+### `NemesIIS-Killworld-Go/1.0`
+
+type: user_agent
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: marker; first-hand, confidence medium; Rapid7 IOC list, under "User Agents" (added 2026-12-11; vantage not stated): Rapid7 does not say which requests or addresses sent it. A self-named NemesIIS tool, which may be shared or public (our note).
+
+### `NemesIIS-PoC`
+
+type: user_agent
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: marker; first-hand, confidence medium; Rapid7 IOC list, under "User Agents" (added 2026-12-11; vantage not stated): Rapid7 does not say which requests or addresses sent it. A self-named NemesIIS tool, which may be shared or public (our note).
+
+### `Nemesiis-cve-2026-142748-weaponized`
+
+type: user_agent
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-11; report date 2026-12-11; roles: marker; first-hand, confidence medium; Rapid7 IOC list, under "User Agents" (added 2026-12-11; vantage not stated): Rapid7 does not say which requests or addresses sent it. A self-named NemesIIS tool, which may be shared or public (our note).
+
 ### `nemesiis-cve-2026-142748-c/1.0`
 
 type: user_agent
@@ -1404,6 +1606,18 @@ type: command_line · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: loader; first-hand, confidence high; Field Effect (analysis of the retrieved script `x`, Variant D): `x` saves `nw.exe` as `svchost.exe` in the temporary directory and, if it is larger than 300,000 bytes, runs it in a hidden window with `--bypass`; the file also accepts `--nosb`. Field Effect says the file name, argument and pool match the Rust Stratum relay other researchers reported, so the two reports describe the same tool.; VARIANT: Huntress, and Field Effect relaying researchers, spell it `C:\Windows\Temp\svchost.exe --bypass` (the temporary directory of a service identity, our reading)
 
+### `%windir%\syswow64\svchost.exe -k wksvc`
+
+type: command_line · ⚠ Do not block · ⚠ pattern, not a literal value
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence low; Rapid7 beacon configuration (sample analysis): x86 `SpawnTo` process into which the C-09 beacon injects. A legitimate Windows binary and service-host argument. Rapid7's prose spells it with doubled backslashes.
+
+### `C:\Windows\System32\cmd.exe /c (echo NEMESIIStzfn900&findstr /s /i /c:machineKey C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319\Config\*.config&echo NEMESIIStzfn901&findstr /s /i /c:machineKey C:\WINDOWS\Microsoft.NET\Framework\v4.0.30319\Config\*.config&echo NEMESIIStzfn902&whoami /user&echo NEMESIIStzfn903&reg query HKLM\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys /s) > C:\WINDOWS\TEMP\o_yvsho6.txt 2>&1`
+
+type: command_line
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence high; Rapid7 (telemetry from impacted customers): sample command line sent after the enumeration commands to collect ASP.NET machine keys: `findstr` for `machineKey` in the 64-bit and 32-bit .NET Framework `Config` folders, `whoami /user` and `reg query` of `AutoGenKeys`, between `NEMESIIStzfn900` to `NEMESIIStzfn903` markers. The output file was retrieved (Rapid7 does not say by whom) and held, per Rapid7, the account SID and the full `AutoGenKeyV4` machine key, which could be used for further exploitation or persistence; Rapid7 says the actors target machine keys to keep access after a patch.; VARIANT: Field Effect gives the same command as a pattern, `cmd.exe /c (echo NEMESIIS<any>00&findstr ...) > C:\Windows\TEMP\o_<any>.txt`, with quoted arguments and no `2>&1` (same command, other runs or tool versions)
+
 ### `C:\Windows\Temp\svchost.exe --bypass`
 
 type: command_line · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (high)
@@ -1427,7 +1641,13 @@ type: command_line · ⚠ pattern, not a literal value
 
 type: command_line · ⚠ pattern, not a literal value
 
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence medium; Field Effect (victim telemetry, Variant F): check whose marker names the vulnerability and carries an identifier and `%USERNAME%`, which resolves to the computer account name ending in `$`, so each response can be matched to its target. Vendor spelling `<identifier>`.
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence medium; Field Effect (victim telemetry, Variant F): check whose marker names the vulnerability and carries an identifier and `%USERNAME%`, which resolves to the computer account name ending in `$`, so each response can be matched to its target. Vendor spelling `<identifier>`.; VARIANT: Rapid7 spells it `cmd /c echo NEMESIIS-RCE:<any>-<any>$&whoami`, with the host name and `$` where `%USERNAME%` stands (likely the same check after expansion, our reading)
+
+### `cmd /c echo NEMESIIS-RCE:<any>-<any>$&whoami`
+
+type: command_line · ⚠ pattern, not a literal value
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence medium; Rapid7 (telemetry from impacted customers): the second enumeration command seen at all impacted customers to confirm exploitation: a marker naming the vulnerability, a token, and the host name followed by `$` (the computer account). Vendor spelling `<token>-<HOST>$`.; VARIANT: Field Effect spells the check `cmd /c echo NEMESIIS-RCE:<any>-%USERNAME%&whoami`, whose variable resolves to the computer account name ending in `$` (likely the same check before and after expansion, our reading)
 
 ### `cmd /c echo NMT<digits>-<digits>-<digit> & whoami & hostname & ver`
 
@@ -1440,12 +1660,13 @@ type: command_line · ⚠ pattern, not a literal value
 type: command_line · ⚠ pattern, not a literal value
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence medium; Field Effect (victim telemetry, Variant A; near-identical tests at more than a dozen unrelated organisations on 2026-12-09): code-execution check started by `w3wp.exe` that prints a fixed label and subtracts 1 from a random eight-digit number that differs on every host, giving a scanner a value to match. Vendor spelling `<random number>`.; first seen 2026-12-09; VARIANT: Huntress lists the fragment `echo RCE:&set /a` (same check, less precise)
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence medium; Rapid7 (telemetry from impacted customers): one of two enumeration commands Rapid7 says it saw at all impacted customers, run to confirm exploitation. Vendor spelling `<8 digits>`.; VARIANT: Huntress lists the fragment `echo RCE:&set /a` (same check, less precise)
 
 ### `cmd.exe /c (echo NEMESIIS<any>00&findstr /s /i /c:"machineKey" "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\*.config"&echo NEMESIIS<any>01&findstr /s /i /c:"machineKey" "C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config\*.config"&echo NEMESIIS<any>02&whoami /user&echo NEMESIIS<any>03&reg query "HKLM\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys" /s) > C:\Windows\TEMP\o_<any>.txt`
 
 type: command_line · ⚠ pattern, not a literal value
 
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence high; Field Effect (victim telemetry): single machine-key theft command that searches both .NET Framework `Config` folders for `machineKey` elements, gets the account SID and queries the auto-generated key location, with a numbered marker before each step so a script can split the output. Vendor spelling `NEMESIIS<id>` and `o_<random>.txt`.
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: other; first-hand, confidence high; Field Effect (victim telemetry): single machine-key theft command that searches both .NET Framework `Config` folders for `machineKey` elements, gets the account SID and queries the auto-generated key location, with a numbered marker before each step so a script can split the output. Vendor spelling `NEMESIIS<id>` and `o_<random>.txt`.; VARIANT: Rapid7 gives one literal run, `C:\Windows\System32\cmd.exe /c (echo NEMESIIStzfn900&...) > C:\WINDOWS\TEMP\o_yvsho6.txt 2>&1`, with unquoted arguments and `2>&1` (same command, another run)
 
 ### `cmd.exe /c del %TEMP%\o 2>nul & del %TEMP%\e 2>nul & findstr /i "physicalPath" %windir%\system32\inetsrv\config\applicationHost.config >> %TEMP%\o 2>> %TEMP%\e & echo ENDNMSS >> %TEMP%\o`
 
@@ -1493,7 +1714,13 @@ type: command_line · ⚠ pattern, not a literal value
 
 type: command_line
 
-- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: other; first-hand, confidence medium; Huntress (victim telemetry): command fragment used to confirm remote code execution; Huntress also describes `set /a` arithmetic canaries (see detections).; VARIANT: Field Effect gives the full check `cmd /c whoami&echo RCE:&set /a <digits>-1` (same check, more precise)
+- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: other; first-hand, confidence medium; Huntress (victim telemetry): command fragment used to confirm remote code execution; Huntress also describes `set /a` arithmetic canaries (see detections).; VARIANT: Field Effect and Rapid7 give the full check `cmd /c whoami&echo RCE:&set /a <digits>-1` (same check, more precise)
+
+### `findstr /s /i /c:machineKey C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\*.config`
+
+type: command_line
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence medium; Rapid7 (telemetry from impacted customers): the `findstr` step of the machine-key collection command, listed on its own as a hunting value. The sample command spells the folder `C:\WINDOWS\...` and runs the same search on the 32-bit `Framework` folder.
 
 ### `net stop MSSQLSERVER`
 
@@ -1513,6 +1740,12 @@ type: command_line · ⚠ Do not block
 type: command_line · ⚠ pattern, not a literal value
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-11; report date 2026-12-11; roles: webshell; first-hand, confidence high; Field Effect (victim telemetry): web shell write with the whole file Base64-encoded in the command line; it does not use `certutil.exe`, so a policy that blocks `certutil -decode` does not stop it. Vendor spelling `<base64>`.
+
+### `reg query HKLM\SOFTWARE\Microsoft\ASP.NET\4.0.30319.0\AutoGenKeys /s`
+
+type: command_line
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: other; first-hand, confidence medium; Rapid7 (telemetry from impacted customers): the registry step of the machine-key collection command, listed on its own as a hunting value; it reads the auto-generated machine keys.
 
 ### `schtasks.exe /Delete /TN \Microsoft\Windows\DeviceHealth\D<10hex> /F`
 
@@ -1552,6 +1785,24 @@ type: other · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (high
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-11; roles: c2; first-hand, confidence high; Field Effect (sample analysis): WebSocket tunnel URL path embedded in `nw.exe`; type other because it is a URL path and Field Effect does not say which host serves it.
 
+### `/Swagger/Define/ver2/v4.01/cloud/XLNZ7`
+
+type: other · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence high; Rapid7 beacon configuration (sample analysis): `POST URI` of the Cobalt Strike beacon to 38.33.137[.]165; type other because it is a URL path.
+
+### `/Swagger/Display/ver2/v9.26/cloud/2A8GE`
+
+type: other · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium)
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence high; Rapid7 beacon configuration (sample analysis): `GET URI` of the Cobalt Strike beacon to 38.33.137[.]165; type other because it is a URL path.
+
+### `987654321`
+
+type: other · ⚠ Do not block
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: marker; first-hand, confidence low; Rapid7 beacon configuration (sample analysis): Cobalt Strike `License ID` (watermark) of the C-09 beacon. A watermark is shared by every beacon built from one license, so it is not specific to this activity (our note).
+
 ### `MoneroOcean`
 
 type: other · ⚠ Do not block
@@ -1570,6 +1821,12 @@ type: other · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 type: other
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-11; report date 2026-12-11; roles: crypto_material; first-hand, confidence high; Field Effect (analysis of the handler): hard-coded secret in `default_jsbg.ashx` from which, with the request's host name, the expected `X-Correlation-ID` value is derived; type other because it is a secret string.
+
+### `_SAGVRQVD=<any>`
+
+type: other · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (medium) · ⚠ pattern, not a literal value
+
+- [Rapid7](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/); first reported 2026-12-09; report date 2026-12-11; roles: c2; first-hand, confidence high; Rapid7 beacon configuration (sample analysis): `POST Parameter` that carries the session ID in the POST requests of the C-09 beacon. Vendor spelling `<XOR + Base64URL SessionId>`.
 
 ### `nmsadm`
 
