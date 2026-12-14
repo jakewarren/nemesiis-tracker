@@ -11,7 +11,7 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 ### D-01: NemesIIS exploit request in IIS or proxy logs
 
 - **Origin:** vendor-described logic
-- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (original publication, Request-layer detection, IOC table; relays SANS ISC on the `X-Cmd` variant in Update #7)
+- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (original publication, Request-layer detection, IOC table; relays SANS ISC on the `X-Cmd` variant in Update #7); [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (exploit chain and web-log hunting guidance; Sorry chain; honeypot observations in the 2026-12-13 update)
 - **Rule text:** none published; Huntress gives regexes in its IOC table, summarized here.
 - **Log source, fields and prerequisites:** IIS W3C logs (or reverse proxy / WAF logs) with `cs-uri-stem`, `cs-uri-query`, `cs(User-Agent)`, `sc-status` and `time-taken`. Logging a custom request header such as `X-Cmd` needs an IIS custom logging field. Decode the URL repeatedly (percent and Unicode encoding) before matching.
 - **Logic:** Huntress describes the published exploit as a set of pieces to match together, not alone:
@@ -22,11 +22,13 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
   - backslash traversal in the query string, a literal question mark inside the logged path, or a query string such as `x`;
   - several requests within one second with the same payload and different WinSxS folder names, typically 404 then 200;
   - GET paths naming an `o_` file of six lowercase letters or digits plus `.txt` (the loader's read-back), payload requests with no User-Agent, and padding-only paths of 250 to 298 characters.
+  - Unit 42 describes the same request pieces: a URL longer than 259 characters padded with multi-dot `/.../` segments, a cookieless session token `/(X(...))/` paired with a `..?` sequence, and encoded Unicode quotation marks and line separators aimed at WinSxS paths; the Sorry operator used `/(X(A))/` ([C-01](clusters/C-01-sorry-loader-kit.md)).
+  - In the Sorry attack Unit 42 saw the injected code read its payload URL from a custom request header whose name changes every run (`X-ATOUXL`, `X-BEEWOS`, `X-XPRKPD`, `X-JBWHIR`: `X-` and six capital letters in all four, our observation), and exploit variants that take commands from a custom request header. Unit 42 says not to rely on the header name.
 
   For higher fidelity Huntress requires both sides of the request: the compiler-breakout characters (a typographic quote followed by U+2028) and legacy path traversal toward an ASP.NET page. Huntress relays SANS ISC reporting of the same template running commands taken from an `X-Cmd` request header. Do not rely on status codes or response time: in one log 66 of 128 exploit requests returned 500 and 47 returned 200, and a 404 or 400 on a crafted path does not show that a server is patched.
 - **Fidelity:** not stated. Huntress says a request-layer hit shows an attempt, not success, and should be correlated with host telemetry ([D-10](#d-10-iis-worker-reads-the-winsxs-carrier-event-4663), [D-02](#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands)).
 - **Known false positives:** none reported; Huntress's honeypot shows vulnerability scanners sending the same template (their checks make the server reply only with `NEMESIIS-RCE`, a per-scan token and the server name).
-- **Gaps and evasions:** Huntress says an attacker can change the cookieless token, response marker, nonce, User-Agent and WinSxS build. Huntress's description of the path start names U+201D, but the literal in its IOC table renders as an ASCII double quote in both verbatim copies we hold: match the encoded and decoded U+201C/U+201D and the ASCII quote. Custom headers such as `X-Cmd` vary in case and are absent from default IIS logs.
+- **Gaps and evasions:** Huntress says an attacker can change the cookieless token, response marker, nonce, User-Agent and WinSxS build. Huntress's description of the path start names U+201D, but the literal in its IOC table renders as an ASCII double quote in both verbatim copies we hold: match the encoded and decoded U+201C/U+201D and the ASCII quote. Custom headers such as `X-Cmd` vary in case and are absent from default IIS logs. Unit 42 says exploitation succeeds even when IIS logs an HTTP 500. Unit 42 saw a distributed version brute-force: 19 addresses in one /24 range each sent one or two requests guessing a different .NET Framework build, staying below per-address thresholds, so aggregate by network range as well as by address. Attackers that lock out competitors make probes fail without patching (Unit 42: WinSxS carrier pages renamed so requests return 404, and a persistence DLL that answers exploit-pattern requests lacking its secret header with an empty HTTP 200), so a server that stops responding to NemesIIS probes is not necessarily patched.
 - **Clusters:** none (public exploit template used by many unattributed sources)
 - **CVE:** CVE-2026-142748
 
@@ -35,7 +37,7 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 ### D-02: IIS worker starts compiler pairs, exploit checks and discovery commands
 
 - **Origin:** vendor-described logic
-- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (original publication; Updates #2 and #7 context; Post-exploitation behavior; IOC table)
+- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (original publication; Updates #2 and #7 context; Post-exploitation behavior; IOC table); [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (endpoint hunting guidance; Sorry chain; machine-key command, Figures 3 and 4, image-read; chunked payload delivery, Figure 5, image-read)
 - **Rule text:** none published.
 - **Log source, fields and prerequisites:** process creation with full command line and parent image (Sysmon Event 1, or Security Event 4688 with command-line auditing enabled).
 - **Logic:** with `w3wp.exe` as parent or ancestor, alert on:
@@ -44,20 +46,22 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
   - `whoami.exe` or `HOSTNAME.EXE` as a direct child of `w3wp.exe`;
   - arithmetic canaries: `set /a` on an 8-digit number minus 1 (for example `set /a 12345678-1`), `set /a` on two 4-digit numbers added (for example `set /a 1234+5678`) with output redirected to a randomly named `.txt` in a `Windows\Temp` directory, `echo RCE:&set /a`, and `whoami > C:\Windows\Temp\KB<digits>.tmp`;
   - the strings `NEMESIIS`, `__NEM_`, `NEMESIIS-RCE`, `NEMESIIS-CMD-BEGIN` or `NEMESIIS-CMD-END` anywhere in the `w3wp.exe` process tree (Huntress calls the first two AI pentesting framework indicators);
-  - other unexpected children: PowerShell, `cmd.exe`, script hosts and living-off-the-land tools (for example `certutil.exe` fetching GodPotato).
-- **Fidelity:** not stated.
+  - other unexpected children: PowerShell, `cmd.exe`, script hosts and living-off-the-land tools (for example `certutil.exe` fetching GodPotato); Unit 42 likewise advises watching `w3wp.exe` for unexpected `vbc.exe` invocations, child shells and anomalous file writes;
+  - `MSBuild.exe` started by `w3wp.exe`: Unit 42 calls this pair a high-fidelity sign of compromise with no legitimate use on an IIS or Exchange server (the Sorry loader, [D-04](#d-04-device-health-scheduled-task-runs-msbuild-as-system-then-stops-databases-sorry-loader));
+  - Base64 chunks appended to files under `%TEMP%` with `echo|set /p=` after a blocked `certutil` download (Unit 42, Figure 5, image-read); Unit 42's machine-key command (Figure 3, image-read) also echoes `NEMESIIS` plus random characters between its commands and redirects output to a `.txt` file in `C:\Windows\TEMP`.
+- **Fidelity:** not stated. Unit 42 calls `w3wp.exe` → `MSBuild.exe` a "high-fidelity" sign of compromise; that is Unit 42's judgement of the pair, not a validation result.
 - **Known false positives:** normal ASP.NET dynamic compilation also starts `vbc.exe` from `w3wp.exe`; Huntress says compilation alone is normal or low-confidence activity. Web applications that legitimately shell out to `cmd.exe`.
-- **Gaps and evasions:** the public marker-only PoC runs entirely inside `w3wp.exe` and starts no child process, and in-memory loaders such as `m15.dll` ([C-03](clusters/C-03-m15-machinekey-stealer.md)) need none; Huntress says the absence of a child process does not rule out exploitation. Markers, file names and arithmetic are attacker-chosen.
+- **Gaps and evasions:** the public marker-only PoC runs entirely inside `w3wp.exe` and starts no child process, and in-memory loaders such as `m15.dll` ([C-03](clusters/C-03-m15-machinekey-stealer.md)) need none; Huntress says the absence of a child process does not rule out exploitation. Unit 42's five reflective loader variants and the "YK" miner tooling also run inside `w3wp.exe` memory with `Assembly.Load`. Markers, file names and arithmetic are attacker-chosen.
 - **Clusters:** none
 - **CVE:** CVE-2026-142748
 
 ### D-03: ASP.NET machine-key discovery from the IIS worker (process creation)
 
 - **Origin:** vendor-published rule
-- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #5 and Detection Guidance: Update 12/10); rule `proc_creation_win_iis_machine_key_discovery.yml` in [gist 9ac8b024, revision 7209603e](https://gist.githubusercontent.com/4ndr3w6/9ac8b0249887553f91ec4e781089bb69/raw/7209603e3d7d4d8ed289f6345344e79670f1c3d2/proc_creation_win_iis_machine_key_discovery.yml) by Andrew Schwartz (Huntress); upstream contribution [SigmaHQ PR #6750](https://github.com/SigmaHQ/sigma/pull/6750) (open, not merged, on 2026-12-13)
+- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #5 and Detection Guidance: Update 12/10); rule `proc_creation_win_iis_machine_key_discovery.yml` in [gist 9ac8b024, revision 7209603e](https://gist.githubusercontent.com/4ndr3w6/9ac8b0249887553f91ec4e781089bb69/raw/7209603e3d7d4d8ed289f6345344e79670f1c3d2/proc_creation_win_iis_machine_key_discovery.yml) by Andrew Schwartz (Huntress); upstream contribution [SigmaHQ PR #6750](https://github.com/SigmaHQ/sigma/pull/6750) (open, not merged, on 2026-12-13); [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Attempted MachineKey Retrieval: the same searches observed in multiple attacks, Figures 3 and 4, image-read)
 - **Rule text:** not copied: the gist states no license. Use the link above.
 - **Log source, fields and prerequisites:** process creation with `ParentImage`, `Image`, `OriginalFileName` and `CommandLine` (Sysmon Event 1; Security 4688 lacks `OriginalFileName`).
-- **Logic:** parent ends in `\w3wp.exe` and the child is one of: `reg.exe` (or `cmd.exe` running `reg`) with `Microsoft\ASP.NET` in the command line; `find.exe` or `findstr.exe` (or `cmd.exe` running them) with `machineKey`, `validationKey` or `decryptionKey`; `appcmd.exe` listing the `machineKey` config section; `aspnet_regiis.exe` with `-pd` or `-pdf` on `system.web/machineKey`; PowerShell or pwsh with `AutoGenKey`, `decryptionKey`, `machineKey`, `Microsoft\ASP.NET` or `validationKey`. The `findstr` web-root search Huntress saw in Update #1 (`connectionString ... machineKey EncryptionKey DecryptionKey ...`) falls inside this logic. Huntress's own confidence rating (not a validation): this process detection alone high, the registry rule [D-12](#d-12-aspnet-auto-generated-machine-key-registry-access-event-4663) alone medium, both from the same process ID critical.
+- **Logic:** parent ends in `\w3wp.exe` and the child is one of: `reg.exe` (or `cmd.exe` running `reg`) with `Microsoft\ASP.NET` in the command line; `find.exe` or `findstr.exe` (or `cmd.exe` running them) with `machineKey`, `validationKey` or `decryptionKey`; `appcmd.exe` listing the `machineKey` config section; `aspnet_regiis.exe` with `-pd` or `-pdf` on `system.web/machineKey`; PowerShell or pwsh with `AutoGenKey`, `decryptionKey`, `machineKey`, `Microsoft\ASP.NET` or `validationKey`. The `findstr` web-root search Huntress saw in Update #1 (`connectionString ... machineKey EncryptionKey DecryptionKey ...`) falls inside this logic, as does the command Unit 42 saw in multiple attacks: `w3wp.exe` → `cmd.exe` running `findstr` searches for `machineKey` in the 64-bit and 32-bit .NET Framework `Config` folders and a `reg query` of the ASP.NET `AutoGenKeys` key (Figures 3 and 4, image-read). Huntress's own confidence rating (not a validation): this process detection alone high, the registry rule [D-12](#d-12-aspnet-auto-generated-machine-key-registry-access-event-4663) alone medium, both from the same process ID critical.
 - **Fidelity:** not stated: Huntress describes no validation of this rule against data.
 - **Known false positives:** per the rule, legitimate IIS application functionality or authorized testing that runs administrative tooling from `w3wp.exe`, and a search of the Windows cryptographic key store from `w3wp.exe`.
 - **Gaps and evasions:** Huntress says the Windows key-store folders `Crypto\RSA\MachineKeys` and `Crypto\DSS\MachineKeys` are excluded from this analytic, but the rule's `machineKey` substring also matches those paths (Sigma `contains` ignores case), which the rule lists as a false positive instead. Code running inside `w3wp.exe` (the NemesIIS payload itself, or `m15.dll`) can read keys through .NET without starting a process. Huntress says machine-key discovery alone should not be attributed to NemesIIS; the preceding request, carrier read, compiler activity or `NEMESIIS` markers provide that.
@@ -67,7 +71,7 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 ### D-04: Device Health scheduled task runs MSBuild as SYSTEM, then stops databases (Sorry loader)
 
 - **Origin:** vendor-described logic
-- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 and IOC table)
+- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 and IOC table); [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Sorry ransomware delivered through NemesIIS, Figure 1 (image-read), IOC table)
 - **Rule text:** none published; Huntress gives regexes in its IOC table, summarized here.
 - **Log source, fields and prerequisites:** process creation with command line, user and parent (Sysmon Event 1 or Security 4688 with command lines). Task registration is also visible in Security Event 4698 (needs Audit Other Object Access Events) and the TaskScheduler Operational log.
 - **Logic:** the sequence Huntress saw across multiple incidents:
@@ -76,9 +80,11 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
   3. `csc.exe` reading a command file from a randomly named folder under `C:\Windows\TEMP`, then `cvtres.exe` (C# compilation by the inline task);
   4. `schtasks.exe /Delete /TN \Microsoft\Windows\DeviceHealth\D<10hex> /F`;
   5. SYSTEM running `net stop MSSQLSERVER` and `wmic.exe service where "name like 'mssql%'" call stopservice` (and the same for `mysql%`), plus a check of whether the server is domain-joined, before files are renamed to `.sorry`.
-- **Fidelity:** not stated.
+
+  Unit 42's variant on an Exchange server, where application pools run as LocalSystem: the loader inside `w3wp.exe` starts `MSBuild.exe` itself with the project file `C:\ProgramData\DeviceHealth_<10hex>\project.xml` (text and IOC table; Figure 1, image-read, shows `w3wp.exe` → `MSBuild.exe`), the encryptor deletes the `\Microsoft\Windows\DeviceHealth\D<any>` task (vendor `D<ID>`) before encrypting, and SQL Server and MySQL are stopped. Unit 42 calls `w3wp.exe` → `MSBuild.exe` a high-fidelity sign of compromise with no legitimate use on an IIS or Exchange server. Match both parents of `MSBuild.exe`: the Task Scheduler (Huntress) and `w3wp.exe` (Unit 42).
+- **Fidelity:** not stated. Unit 42 calls `w3wp.exe` → `MSBuild.exe` a "high-fidelity" sign of compromise; that is Unit 42's judgement of the pair, not a validation result.
 - **Known false positives:** MSBuild on build servers and developer machines (not normally as SYSTEM with a project under `C:\ProgramData\DeviceHealth_`); database maintenance that stops SQL services.
-- **Gaps and evasions:** the folder, task names and MSBuild switches are attacker-chosen; the MSBuild inline-task technique itself is generic. Huntress notes the loader swallows errors, so a failed step can leave artifacts behind (useful for hunting).
+- **Gaps and evasions:** the folder, task names and MSBuild switches are attacker-chosen; the MSBuild inline-task technique itself is generic. Huntress notes the loader swallows errors, so a failed step can leave artifacts behind (useful for hunting). Unit 42 says the chain runs in memory inside trusted binaries, so detections based on files alone may miss it.
 - **Clusters:** [C-01](clusters/C-01-sorry-loader-kit.md)
 - **CVE:** CVE-2026-142748
 
@@ -93,6 +99,19 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 - **Known false positives:** legitimate Microsoft Edge update tasks also start with `MicrosoftEdgeUpdateTask` (our note). Requiring exactly four hex characters after that prefix narrows the match (our note, untested); a legitimate task that happens to be named that way remains the false-positive driver.
 - **Gaps and evasions:** Huntress publishes no script hash, smart-contract address or C2, so the backdoor's network side cannot be matched; folder and file names can change.
 - **Clusters:** [C-02](clusters/C-02-etherhiding-python-backdoor.md)
+- **CVE:** CVE-2026-142748
+
+### D-14: NemesIIS exploitation in Cortex XDR .NET telemetry from the IIS worker (XQL hunt)
+
+- **Origin:** vendor-published rule
+- **Sources:** [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Unit 42 Managed Threat Hunting Queries, in every version since the original publication)
+- **Rule text:** not copied: the page states no license for the query. Use the link above.
+- **Log source, fields and prerequisites:** Cortex XDR `xdr_data`: .NET runtime events (`ENUM.DOT_NET`) from `w3wp.exe` with their `dynamic_event_string_map` (stack trace, request URI, source IP, physical path, COM object), and process-start events for children of `w3wp.exe`. Needs the Cortex XDR agent; not portable as written to other products.
+- **Logic:** pre-filters .NET events from `w3wp.exe` for WinSxS paths, path segments of three or more dots, the control characters the smuggled quotes become, VB directives and keywords (`#If`, `#Const`, `Shared Sub New`, `HttpContext.Current`, `CreateObject`, `WScript.Shell`), a request URI of the form `/?.?` or `/?..?`, and the .NET exception text about `..` leaving the top directory. It scores ten flags (WinSxS, triple dot, a second colon in the physical path, mangled quote, mangled line separator, VB payload, a static constructor running in a WinSxS-compiled assembly, stale query URI, shell COM objects, the exception) and keeps events with a WinSxS, static-constructor or mangled-line-separator hit, or a score of at least 2. It extracts the injected code, nonce, WinSxS component, traversal depth and the request parameter that carried a command, classifies the payload (command execution through `WScript.Shell`, header probe, other injected code), and joins `cmd.exe`, `powershell.exe` or `pwsh.exe` started by the same worker from 2 seconds before to 60 seconds after the .NET event. A static-constructor hit is labelled "YES (static ctor ran)", Unit 42's marker that the injected code executed.
+- **Fidelity:** not stated: Unit 42 says its Managed Threat Hunting team uses the query and calls the flags "grounded in observed telemetry", but describes no validation result.
+- **Known false positives:** none reported.
+- **Gaps and evasions:** Cortex XDR only. Payloads that avoid VB keywords and WinSxS carriers score lower. The child join covers only `cmd.exe`, `powershell.exe` and `pwsh.exe`, so in-memory chains that start other children, such as `w3wp.exe` → `MSBuild.exe` in the Sorry loader ([D-04](#d-04-device-health-scheduled-task-runs-msbuild-as-system-then-stops-databases-sorry-loader)), or none (reflective loaders), show no command.
+- **Clusters:** none
 - **CVE:** CVE-2026-142748
 
 ## File
@@ -113,13 +132,13 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 ### D-07: Sorry loader staging files and encryption artifacts
 
 - **Origin:** vendor-described logic
-- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 and IOC table)
+- **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 and IOC table); [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Sorry ransomware delivered through NemesIIS, IOC table)
 - **Rule text:** none published; Huntress gives regexes in its IOC table, summarized here.
-- **Log source, fields and prerequisites:** file creation and deletion (Sysmon Events 11 and 23), or Security Event 4663 with write SACLs on `C:\ProgramData` and `C:\Windows\Temp`.
-- **Logic:** code in the IIS worker writing `C:\Windows\Temp\nemesis_url-main_<PID>.txt` (regex `nemesis_url-main_[0-9]+.txt`); creation of `C:\ProgramData\DeviceHealth_<10hex>\` holding `payload.dat`, `project.xml` and `task.xml`, and of `C:\ProgramData\DeviceHealth_marker_<10hex>.txt` (regex `DeviceHealth_marker_[0-9a-f]{10}.txt`); then mass renames to `.sorry` (IIS logs become `log.sorry`), temporary `.tmpab` and `.tmpac` names, and `README.md` ransom notes written across directories.
+- **Log source, fields and prerequisites:** file creation and deletion (Sysmon Events 11 and 23), or Security Event 4663 with write SACLs on `C:\ProgramData`, `C:\Windows\Temp` and `C:\Windows\SystemTemp`.
+- **Logic:** code in the IIS worker writing the staging record `C:\Windows\Temp\nemesis_url-main_<PID>.txt` (Huntress, regex `nemesis_url-main_[0-9]+.txt`) or `C:\Windows\SystemTemp\nemesis_url\main_<PID>.txt` (Unit 42), and loader staging files `C:\Windows\Temp\H_<6hex>\*.txt` (Unit 42); creation of `C:\ProgramData\DeviceHealth_<10hex>\` holding `payload.dat`, `project.xml` and `task.xml`, and of `C:\ProgramData\DeviceHealth_marker_<10hex>.txt` (regex `DeviceHealth_marker_[0-9a-f]{10}.txt`); then mass renames to `.sorry` (IIS logs become `log.sorry`), temporary `.tmpab` and `.tmpac` names (Unit 42: `.tmpac` for configuration files), and `README.md` ransom notes written across directories (Unit 42 gives the note's SHA-256 `c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe`).
 - **Fidelity:** not stated.
 - **Known false positives:** `README.md` is a common file name; the `DeviceHealth_` folder names are not known to be used legitimately (our note).
-- **Gaps and evasions:** the loader deletes `payload.dat`, `project.xml`, `task.xml` and the staging folder; names are attacker-chosen.
+- **Gaps and evasions:** the loader deletes `payload.dat`, `project.xml`, `task.xml` and the staging folder (Unit 42: almost immediately); names are attacker-chosen. Huntress's regex does not match Unit 42's `SystemTemp` path: match `nemesis_url` followed by `-main_` or `\main_`, digits and `.txt`, in both `C:\Windows\Temp` and `C:\Windows\SystemTemp` (our note, untested). Expected false positives: few, since no legitimate use of a `nemesis_url` name is known. On Unit 42's Exchange host the payload arrived in memory (`data.js`), so there may be no `payload.dat` on disk.
 - **Clusters:** [C-01](clusters/C-01-sorry-loader-kit.md)
 - **CVE:** CVE-2026-142748
 
@@ -136,18 +155,31 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 - **Clusters:** none (see [clusters/README.md](clusters/README.md#unclustered-activity))
 - **CVE:** CVE-2026-142748
 
+### D-16: Persistence DLL listed in preStartInitList.web under Temporary ASP.NET Files
+
+- **Origin:** derived by bot (untested)
+- **Sources:** derived from [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Cluster 3: Disguised Cryptominer With Persistence in the ASP.NET Compilation Cache, 2026-12-13 update)
+- **Rule text:** none (plain-language logic below).
+- **Log source, fields and prerequisites:** file creation and modification (Sysmon Event 11, or Security Event 4663 with WriteData SACLs) under the 64-bit and 32-bit `Temporary ASP.NET Files` folders and any custom `tempDirectory`; image loads by `w3wp.exe` (Sysmon Event 7); process creation for the miner.
+- **Logic:** a `preStartInitList.web` file in `Temporary ASP.NET Files` written or changed outside an application deployment or build, or listing an assembly that does not belong to the application; a DLL in `Temporary ASP.NET Files` that `w3wp.exe` loads at application-pool start but that no compiler run (`vbc.exe`, `csc.exe`) wrote; and a process named `iisexpress_worker.exe` running from a folder named `ASPNET_Cache`. Checked against the one reported variant (Unit 42's honeypot); no other variants are reported.
+- **Fidelity:** untested
+- **Known false positives:** expected drivers: deployments and ASP.NET recompilation, which rewrite `Temporary ASP.NET Files`; ASP.NET shadow copies of `bin` assemblies, which `w3wp.exe` itself writes into `Temporary ASP.NET Files` and which therefore trip the "no compiler wrote it" branch; applications that legitimately register start-up assemblies.
+- **Gaps and evasions:** Unit 42 publishes no DLL name, hash or list contents. The DLL answers NemesIIS-pattern requests that lack the attacker's secret header with an empty HTTP 200, so web-log hunts after it is installed may see nothing; Unit 42 says no service, scheduled task or Run key is involved, so persistence hunts that check only those miss it. Clearing `Temporary ASP.NET Files` removes the evidence.
+- **Clusters:** none (see [clusters/README.md](clusters/README.md#unclustered-activity))
+- **CVE:** CVE-2026-142748
+
 ## Network
 
 ### D-09: Sorry encryptor beacon with a spoofed Google Host header
 
 - **Origin:** derived by bot (untested)
-- **Sources:** derived from [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 payload analysis)
+- **Sources:** derived from [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Update #8 payload analysis) and [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (beacon seen in network capture, 2026-12-13 update; Figure 1, image-read)
 - **Rule text:** none (plain-language logic below).
 - **Log source, fields and prerequisites:** network sensor or proxy HTTP logs with destination IP, Host header, URI and User-Agent (for example Zeek `http.log`); firewall or flow logs for the IP.
-- **Logic:** a plaintext HTTP `GET /favicon.ico` whose Host header is `google[.]com` but whose destination IP is not a Google address, with a User-Agent that begins `Chrome-` (real Chrome User-Agents begin `Mozilla/5.0`); or any connection to 198.211.104[.]54. Checked against the one reported variant (Huntress's sample); no other variants are reported.
+- **Logic:** a plaintext HTTP `GET /favicon.ico` whose Host header is `google[.]com` but whose destination IP is not a Google address, with a User-Agent that begins `Chrome-` (real Chrome User-Agents begin `Mozilla/5.0`); or any connection to 198.211.104[.]54. Unit 42 saw the encryptor beacon progress to the payload host 198.211.104[.]54 as `/favicon.ico` requests carrying status, host name and user name in the User-Agent; port 80 is legible only in its Figure 1 (image-read). Checked against both reported variants (Huntress's sample and Unit 42's network capture): both go to `/favicon.ico` on 198.211.104[.]54; Unit 42 does not mention the Host header or the `Chrome-` prefix, so the IP and path are the parts both support.
 - **Fidelity:** untested
 - **Known false positives:** expected drivers: tools or proxies that fetch favicons with a Google Host header through a non-Google IP (for example a forward proxy, where the destination IP is the proxy); outdated lists of Google address ranges.
-- **Gaps and evasions:** the port was not recovered, so do not filter by port; Huntress's own analyst marks the meaning of the User-Agent as inference; the operator can change Host, path, User-Agent and IP.
+- **Gaps and evasions:** Huntress did not recover the port and Unit 42 gives port 80 only in Figure 1 (image-read), so do not filter by port; Huntress's own analyst marks the meaning of the User-Agent as inference, and Unit 42 observed status, host name and user name in it; the operator can change Host, path, User-Agent and IP.
 - **Clusters:** [C-01](clusters/C-01-sorry-loader-kit.md)
 - **CVE:** CVE-2026-142748
 
@@ -158,11 +190,11 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 - **Origin:** vendor-published rule
 - **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (High-fidelity carrier access, Required auditing, Validation result; from Update #2); `win_security_exploit_cve_2026_142748_winsxs_carrier_read.yml` in [gist f145c029, revision c119793a](https://gist.githubusercontent.com/4ndr3w6/f145c029cba3dadc64c6caeb9c4357f1/raw/c119793a2b0a61c0ed3dbc41f20327fe686c8801/win_security_exploit_cve_2026_142748_winsxs_carrier_read.yml) by Andrew Schwartz (Huntress)
 - **Rule text:** not copied: the gist states no license. Use the link above.
-- **Log source, fields and prerequisites:** Security Event 4663. Not logged by default: enable Audit File System (Success) and add a ReadData (Success) SACL to the `aspnet_webadmin` `default.aspx` files under `%SystemRoot%\WinSxS`. The SACL only records access; it does not change permissions.
+- **Log source, fields and prerequisites:** Security Event 4663. Not logged by default: enable Audit File System (Success) and add a ReadData (Success) SACL to the `aspnet_webadmin` `default.aspx` files under `%SystemRoot%\WinSxS`. The SACL only records access; it does not change permissions. To see an attacker take ownership of or rename the carrier, also audit WRITE_OWNER, WRITE_DAC and DELETE (Success) on the `aspnet_webadmin` folders and files: Event 4663 records the access and Event 4670 a permission change (our note).
 - **Logic:** Event 4663, object type File, `AccessList` containing `%%4416` (ReadData), process `\Windows\System32\inetsrv\w3wp.exe` or `\Windows\SysWOW64\inetsrv\w3wp.exe`, object name containing `\Windows\WinSxS\` and `aspnet_webadmin` and ending in `\default.aspx`. Huntress says to match `%%4416` rather than requiring `AccessMask` to equal `0x1`, because Windows can combine ReadData with other rights. The Sigma rule is level medium; Huntress calls a carrier read by `w3wp.exe` high-confidence carrier access.
 - **Fidelity:** high: Huntress validated the SACL, audit configuration and rule logic on a vulnerable lab host with a benign IIS canary that read the carrier without exploiting NemesIIS, so the validation covers the telemetry, not a real exploit.
 - **Known false positives:** an administrator publishing or testing the legacy ASP.NET Web Administration Tool; Huntress says to document the site, administrator and reason before closing such an alert.
-- **Gaps and evasions:** only exploits that use this carrier page are seen. Huntress says the attacker can pick the WinSxS build, so every `aspnet_webadmin` `default.aspx` copy needs the SACL, and copies added by later servicing need it too (our note). A hit shows the request reached the carrier, not that injected code ran: correlate with [D-11](#d-11-carrier-read-followed-by-aspnet-code-generation-event-4663-or-sysmon).
+- **Gaps and evasions:** only exploits that use this carrier page are seen. Huntress says the attacker can pick the WinSxS build, so every `aspnet_webadmin` `default.aspx` copy needs the SACL, and copies added by later servicing need it too (our note). A hit shows the request reached the carrier, not that injected code ran: correlate with [D-11](#d-11-carrier-read-followed-by-aspnet-code-generation-event-4663-or-sysmon). [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) saw an attacker take ownership of the WinSxS folders and rename the `default.aspx` pages to `defauIt.aspx` (capital I), after which every later exploit attempt returned HTTP 404. The rule matches object names ending in `\default.aspx`, so reads of a renamed `defauIt.aspx` are missed; whether the renaming actor kept its own access through the renamed page is not reported. An ownership change or rename of these WinSxS files is suspicious in its own right (our note, untested; the expected false-positive driver is Windows servicing changing WinSxS components), but seeing it needs the extra auditing above.
 - **Clusters:** none
 - **CVE:** CVE-2026-142748
 
@@ -185,7 +217,7 @@ Vendor rule text is copied only when its license clearly allows it. Otherwise it
 - **Sources:** [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) (Detection Guidance: Update 12/10); `win_security_aspnet_autogenkeys_registry_access.yml` in [gist 9ac8b024, revision 7209603e](https://gist.githubusercontent.com/4ndr3w6/9ac8b0249887553f91ec4e781089bb69/raw/7209603e3d7d4d8ed289f6345344e79670f1c3d2/win_security_aspnet_autogenkeys_registry_access.yml) by Andrew Schwartz (Huntress)
 - **Rule text:** not copied: the gist states no license. Use the link above.
 - **Log source, fields and prerequisites:** Security Event 4663 with Audit Registry (Success) and a Query Value and Enumerate Subkeys (Success) SACL on the ASP.NET `AutoGenKeyV4` and `AutoGenKeys` registry keys.
-- **Logic:** Event 4663, object type Key, `AccessList` containing `%%4416` (query key value) or `%%4419` (enumerate subkeys), by `powershell.exe`, `pwsh.exe` or `reg.exe`, on an object name containing `\Microsoft\ASP.NET\` and `AutoGenKey`. Huntress observed `reg.exe query` of `...\Microsoft\ASP.NET\...`, `...\AutoGenKeyV4` and `...\AutoGenKeys /s`. Huntress's own confidence rating (not a validation): registry access alone medium, critical when matched with [D-03](#d-03-aspnet-machine-key-discovery-from-the-iis-worker-process-creation) on the same process ID.
+- **Logic:** Event 4663, object type Key, `AccessList` containing `%%4416` (query key value) or `%%4419` (enumerate subkeys), by `powershell.exe`, `pwsh.exe` or `reg.exe`, on an object name containing `\Microsoft\ASP.NET\` and `AutoGenKey`. Huntress observed `reg.exe query` of `...\Microsoft\ASP.NET\...`, `...\AutoGenKeyV4` and `...\AutoGenKeys /s`; [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) saw a `reg query` of the `AutoGenKeys` key from the IIS worker's `cmd.exe` in multiple attacks (Figures 3 and 4, image-read). Huntress's own confidence rating (not a validation): registry access alone medium, critical when matched with [D-03](#d-03-aspnet-machine-key-discovery-from-the-iis-worker-process-creation) on the same process ID.
 - **Fidelity:** not stated: Huntress describes no validation of this rule against data.
 - **Known false positives:** an administrator or diagnostic tool inspecting machine-key configuration.
 - **Gaps and evasions:** reads by code running inside `w3wp.exe` (for example an in-memory stealer such as `m15.dll`) are not by `reg.exe` or PowerShell and are not matched; keys defined in `web.config` or `machine.config` are not in the registry (see D-03).
@@ -210,3 +242,16 @@ _No entries yet._
 - **Gaps and evasions:** Huntress lists no signature names; WAF coverage depends on the request reaching the WAF (Huntress saw payloads over both HTTPS and plain HTTP).
 - **Clusters:** [C-01](clusters/C-01-sorry-loader-kit.md) (Ransomware Canaries)
 - **CVE:** CVE-2026-142748
+
+### D-15: Palo Alto Networks product coverage named by Unit 42
+
+- **Origin:** vendor-described logic
+- **Sources:** [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) (Palo Alto Networks Product Protections; signature 97885 since the original publication, 98005 and the Cortex XDR content update added on 2026-12-11)
+- **Rule text:** none published; signature and content logic are not given.
+- **Log source, fields and prerequisites:** the named products.
+- **Logic:** Next-Generation Firewall with Advanced Threat Prevention: Threat Prevention signatures 97885 and 98005, which Unit 42 says can help block CVE-2026-142748 and CVE-2026-105519 (it does not say which signature covers which CVE; Threat Vault entries [97885](https://threatvault.paloaltonetworks.com/?query=97885) and [98005](https://threatvault.paloaltonetworks.com/?query=98005), not processed). Advanced URL Filtering, Advanced DNS Security and Advanced IP Defense flag known domains, IPs and URLs of this activity. Cortex XDR and XSIAM: out-of-the-box behavioural protections, which Unit 42 says blocked the attack chain in several observed attempts, and a NemesIIS content update covering exploitation and post-exploitation (content update 2540-44631, Windows agent 9.1-CE and 9.2 or later). Cortex Xpanse: the Microsoft IIS Web Server Attack Surface Rule for exposed IIS servers. Cortex Cloud: graph queries and attack-path detection linking vulnerable, exposed VMs to the data they can reach (Figures 7 to 9, image-read).
+- **Fidelity:** not stated: Unit 42 says properly configured Cortex XDR and XSIAM deployments "prevented the attack chain" with out-of-the-box behavioural protections in several observed in-the-wild exploitation attempts; that is a field claim without counts, not a validation result, and no validation is described for the signatures or the content update.
+- **Known false positives:** none reported.
+- **Gaps and evasions:** signature names and logic are not published. Unit 42 saw attackers fall back to Base64 chunks written through the command channel after a `certutil` download was blocked, so a blocked step does not end an intrusion. Inspecting exploit requests sent over HTTPS needs TLS decryption on the firewall (our note).
+- **Clusters:** none
+- **CVE:** CVE-2026-142748 (the signatures also cover CVE-2026-105519, per Unit 42)

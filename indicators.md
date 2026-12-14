@@ -7,26 +7,27 @@
 
 | Type | Distinct indicators |
 | --- | --- |
-| ipv4 | 7 |
+| ipv4 | 8 |
 | domain | 5 |
-| url | 20 |
+| url | 21 |
 | ip_port | 9 |
-| sha256 | 21 |
+| sha256 | 22 |
 | sha1 | 1 |
 | md5 | 3 |
-| file_path | 19 |
-| file_name | 12 |
-| scheduled_task | 4 |
+| file_path | 22 |
+| file_name | 16 |
+| scheduled_task | 5 |
 | mutex | 1 |
+| http_header | 4 |
 | tox_id | 1 |
 | crypto_key | 1 |
-| dotnet_module | 1 |
+| dotnet_module | 3 |
 | command_line | 11 |
-| other | 3 |
+| other | 4 |
 
 | Cluster | Distinct indicators |
 | --- | --- |
-| C-01 | 28 |
+| C-01 | 40 |
 | C-02 | 4 |
 | C-04 | 3 |
 
@@ -52,6 +53,12 @@ type: ipv4
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload_host; first-hand, confidence medium; Huntress IOC CSV, no description (vantage not stated); the report's IOC table shows it serving the script `x` and `nw.exe`. Hosting not stated.
 
+### `168.144.137[.]247`
+
+type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: exploit_source; first-hand, confidence medium; Unit 42 IOC table for Sorry ransomware delivered through NemesIIS (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): exploit source of the 2026-12-12 Sorry intrusion. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12
+
 ### `194.36.178[.]241`
 
 type: ipv4
@@ -60,9 +67,10 @@ type: ipv4
 
 ### `198.211.104[.]54`
 
-type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: ipv4 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress (sample analysis): beacon target of the encryptor's SendInfo routine, which sends a raw HTTP `GET /favicon.ico` with a spoofed `Host: google[.]com` and a User-Agent beginning `Chrome-`. The port was not recovered; the author calls the idea that host data or key material rides in the User-Agent their own inference. Hosting not stated by Huntress; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: payload_host, c2, exploit_source; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says payload host and encryptor communication, also an exploit source. It served `data.js` (hxxp://198.211.104[.]54/data.js), the encryptor beacons progress to it as `/favicon.ico` requests with status, host name and user name in the User-Agent, and on 2026-12-13 the exploit requests of what Unit 42 calls the Sorry operator came directly from it. Hosting not stated in the text; DigitalOcean address space per our lookup (ARIN RDAP, 2026-12-13).; first seen 2026-12-12; last seen 2026-12-13
 
 ### `38.102.85[.]181`
 
@@ -193,6 +201,12 @@ type: url
 type: url
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-11; report date 2026-12-12; roles: c2; first-hand, confidence medium; Huntress IOC CSV (added 2026-12-11): C2 URL used by `nms_stage.exe` (SHA-256 65fd3e98119cdbbc9d47e6c521e35f3f382fadad31a3053bc019bdbf57ad687a). Vantage not stated.
+
+### `hxxp://198.211.104[.]54/data.js`
+
+type: url · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: download_url; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, network capture): IOC table says referenced in exploit requests. The injected code reads this payload URL from a custom request header and downloads it; `data.js` is a .NET assembly served as JavaScript that carries the encrypted encryptor and the MSBuild project template. Vendor spelling `hxxp://198.211.104[.]54/data[.]js`.; first seen 2026-12-12; last seen 2026-12-13
 
 ### `hxxp://38.242.137[.]130:7000/get/J4I2BWp1pD/netsrv.exe`
 
@@ -338,7 +352,7 @@ type: sha256 · clusters: [C-04](clusters/C-04-nukerat-oss-bucket.md) (medium)
 
 ### `651c19579d6448c72974c71e595fd5053e633a4fbd2cf03d8f6eb1814c51cc08`
 
-type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress (sample analysis): SHA-256 of `payload.dat`, the bundle the SOC pulled from a ransomware incident and broke down into `task.xml`, `project.xml` and the encryptor DLL.; first seen 2026-12-12
 
@@ -350,7 +364,7 @@ type: sha256
 
 ### `79b3b8b1760bb33a4040d6c4c7d23937492cc8805c0ed0d65bd0e942ebfe633d`
 
-type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence high; Huntress (sample analysis): SHA-256 of the decrypted 53,248-byte DLL `FileEncryptor20.dll`, the encryptor the loader runs with `Assembly.Load`. It is not written to disk, so expect matches in memory or in decrypted copies, not on disk.; first seen 2026-12-12
 
@@ -408,6 +422,12 @@ type: sha256
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress IOC table and CSV (vantage not stated): `svchost malware`. Huntress does not say whether this is the Rust Stratum relay at `C:\Windows\Temp\svchost.exe` or the `svchost.exe` on the NukeRAT delivery bucket (C-04), so it is left unclustered.
 
+### `c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe`
+
+type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: ransom_note; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): SHA-256 of the `README.md` ransom note, which contains the qTox contact ID.; first seen 2026-12-12
+
 ### `f004643fe2538eae4051661e0a567498d46c81c934bf0e0a8ea2ed454e39cc41`
 
 type: sha256
@@ -416,7 +436,7 @@ type: sha256
 
 ### `f0b037e52231c4e83a0eedac7662ff5dd968239dd24732b560eaecc45f0cc4bd`
 
-type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress (sample analysis): SHA-256 of `project.xml`, the MSBuild inline-task loader that decrypts and loads the encryptor in memory.; first seen 2026-12-12
 
@@ -424,7 +444,7 @@ type: sha256 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 ### `93b2fbc10a13f1ae7f7d2a7fca187e70ccf5724d`
 
-type: sha1 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: sha1 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence high; Huntress (sample analysis): SHA-1 of the decrypted encryptor DLL `FileEncryptor20.dll`.; first seen 2026-12-12
 
@@ -432,19 +452,19 @@ type: sha1 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 ### `2c112fa0eb1163d2e7cec6965aff9539`
 
-type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: payload; first-hand, confidence high; Huntress (sample analysis): MD5 of `payload.dat`, the ransomware bundle the SOC pulled from an incident.; first seen 2026-12-12
 
 ### `616655b9a3f6735e58eaa828ef63c94f`
 
-type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence high; Huntress (sample analysis): MD5 of the decrypted encryptor DLL `FileEncryptor20.dll`.; first seen 2026-12-12
 
 ### `a58efa10bd5e0f7e755f1818079bb711`
 
-type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: md5 · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress (sample analysis): MD5 of `project.xml`, the MSBuild inline-task loader.; first seen 2026-12-12
 
@@ -461,6 +481,12 @@ type: file_path · clusters: [C-02](clusters/C-02-etherhiding-python-backdoor.md
 type: file_path · clusters: [C-02](clusters/C-02-etherhiding-python-backdoor.md) (medium) · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: staging_path; first-hand, confidence high; Huntress (victim telemetry, more than 100 hosts): folder from which encoded PowerShell, via IEX, launched an embedded Python 3.11.7 interpreter that ran a randomly named script through `pythonw`. The script is a backdoor that reads its C2 address from an Ethereum smart contract (EtherHiding).
+
+### `ASPNET_Cache`
+
+type: file_path · ⚠ Do not block
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: staging_path; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-13): folder the renamed XMRig miner `iisexpress_worker.exe` ran from. Unit 42 gives no full path and does not say who created the folder; the name could belong to a legitimate application cache (our note).; first seen 2026-12-13
 
 ### `App_Start`
 
@@ -485,6 +511,7 @@ type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader, staging_path; first-hand, confidence high; Huntress (victim telemetry and sample analysis): MSBuild project run by the scheduled task, a `CodeTaskFactory` inline task that AES-256-decrypts a .NET DLL and loads it with `Assembly.Load`, so the DLL stays off disk. Vendor spelling `C:\ProgramData\DeviceHealth_[10 hex characters]\project.xml`.; first seen 2026-12-12; VARIANT: the IOC table says the contents of the on-disk `project.xml` were not recovered, while Update #8 analyses a copy unpacked from `payload.dat` (SHA-256 f0b037e52231c4e83a0eedac7662ff5dd968239dd24732b560eaecc45f0cc4bd), Huntress; likely reason: the loader deletes the on-disk file (anti-forensics)
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: loader, staging_path; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): MSBuild project file that loads the encryptor; Unit 42 says the staging files are deleted almost immediately. Vendor spelling `C:\ProgramData\DeviceHealth_<10 hex characters>\project.xml`.; first seen 2026-12-12
 
 ### `C:\ProgramData\DeviceHealth_<10hex>\task.xml`
 
@@ -510,11 +537,23 @@ type: file_path
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: staging_path; first-hand, confidence medium; Huntress (victim telemetry, attacker commands in Update #3): folder a Monero-miner operator tried to exclude from Windows Defender, intended as its payload location.
 
+### `C:\Windows\SystemTemp\nemesis_url\main_<PID>.txt`
+
+type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: staging_path; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): loader staging file; Unit 42 does not describe its contents.; first seen 2026-12-12; VARIANT: Huntress reports `C:\Windows\Temp\nemesis_url-main_<PID>.txt` (a file directly in `C:\Windows\Temp`) on Windows Server 2012 R2 hosts; likely reason: different hosts and Windows versions (newer Windows builds give SYSTEM processes `C:\Windows\SystemTemp` as their temp folder, our reading) or a different loader build; match both
+
 ### `C:\Windows\TEMP\o_<6alnum>.txt`
 
 type: file_path · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: staging_path; first-hand, confidence medium; Huntress (victim telemetry, seen across many endpoints but not all): command-output file the loader writes and reads back through a web request; the same name appears in the IIS log read-back path. Vendor spelling `C:\Windows\TEMP\o_[a-z0-9]{6}.txt` (six lowercase letters or digits); the IOC CSV also carries a truncated `C:\Windows\TEMP\o_[6`.
+
+### `C:\Windows\Temp\H_<6hex>\<any>.txt`
+
+type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: staging_path; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): loader staging files. Vendor spelling `C:\Windows\Temp\H_<6 hex characters>\*.txt` (`<any>` stands for the `*` wildcard). A short random folder pattern that other software could produce (our note).; first seen 2026-12-12
 
 ### `C:\Windows\Temp\KB<digits>.tmp`
 
@@ -532,7 +571,7 @@ type: file_path
 
 type: file_path · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
-- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: staging_path; first-hand, confidence high; Huntress (victim telemetry, ransomware incidents on Windows Server 2012 R2): staging record written by code running in the IIS worker; it lists the work folder, the marker file, `admin=False` and the `schtasks.exe /Create` command, and the number is the IIS worker's PID. Vendor spelling `C:\Windows\Temp\nemesis_url-main_[PID].txt`.; first seen 2026-12-12
+- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: staging_path; first-hand, confidence high; Huntress (victim telemetry, ransomware incidents on Windows Server 2012 R2): staging record written by code running in the IIS worker; it lists the work folder, the marker file, `admin=False` and the `schtasks.exe /Create` command, and the number is the IIS worker's PID. Vendor spelling `C:\Windows\Temp\nemesis_url-main_[PID].txt`.; first seen 2026-12-12; VARIANT: Unit 42 reports `C:\Windows\SystemTemp\nemesis_url\main_<PID>.txt` (a `nemesis_url` folder under `C:\Windows\SystemTemp`) on an Exchange server; likely reason: different hosts and Windows versions (newer Windows builds give SYSTEM processes `C:\Windows\SystemTemp` as their temp folder, our reading) or a different loader build; match both
 
 ### `C:\Windows\Temp\svchost.exe`
 
@@ -577,6 +616,13 @@ type: file_name · clusters: [C-02](clusters/C-02-etherhiding-python-backdoor.md
 type: file_name · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: marker; first-hand, confidence medium; Huntress (victim telemetry): extension the ransomware gives encrypted files, including IIS logs (`log.sorry`); the IOC table lists it as both `.sorry` and `*.sorry` (`<any>` stands for the original file name). Temporary names `.tmpab` and `.tmpac` appear during encryption.; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: marker; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server): extension of encrypted files; each file is first written to a temporary `.tmpab` file (`.tmpac` for configuration files) and then renamed. Unit 42 lists it as `.sorry` and says the extension and the ransom note match the Sorry ransomware family, which emerged in 2026 (a family match, not an actor).; first seen 2026-12-12; last seen 2026-12-13
+
+### `Chrome-2.exe`
+
+type: file_name
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: payload, miner; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-12 to 2026-12-13): file in `certutil` download attempts of an XMRig miner bundled with a Go worm that spreads over SSH, PostgreSQL, Docker and ActiveMQ. No payload ran: the first attempts targeted a .NET Framework build that was not on the server and later ones hit another attacker's lock-out.
 
 ### `GodPotato-NET4.exe`
 
@@ -595,6 +641,7 @@ type: file_name · ⚠ Do not block
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: ransom_note; first-hand, confidence low; Huntress (sample analysis): ransom note the encryptor writes to directories. A common legitimate file name, so match it only together with other activity; the encryptor itself skips files named `README.md` and `info.txt`. Part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: ransom_note; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server): name of the ransom note, which contains a qTox contact ID (note SHA-256 c172cb49d6d903249d222772f912abe5b8f0334d402eb0a7f8011ad4c949a7fe). A common legitimate file name; part of the C-01 Sorry activity, left untagged because it is generic.; first seen 2026-12-12
 
 ### `ROUTE.EXE`
 
@@ -608,11 +655,23 @@ type: file_name · ⚠ pattern, not a literal value
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: webshell; first-hand, confidence medium; Huntress (victim telemetry, some investigations): small keyed webshells dropped after the attacker checked which IIS folders it could write to, in the subfolders `aspnet_client`, `system_web`, `Config` and `App_Start`. They survive patching and IIS restarts.
 
+### `defauIt.aspx`
+
+type: file_name
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: marker; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-12): name, with a capital I in place of the lowercase l, that the "nms" attack gave the WinSxS `default.aspx` pages the exploit depends on, using a self-deleting scheduled task that took ownership of those WinSxS folders. It locked other attackers out: every later exploit attempt returned HTTP 404 while the server stayed unpatched and compromised.; first seen 2026-12-12
+
 ### `gp.exe`
 
 type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress IOC CSV, no description; the report (victim telemetry, one incident) names `C:\Windows\Temp\gp.exe` as the saved GodPotato binary. A short generic name.
+
+### `iisexpress_worker.exe`
+
+type: file_name
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: miner; first-hand, confidence medium; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-13; recovered from a memory dump): XMRig 6.27.0 with its strings renamed to IIS-like names, run from `ASPNET_Cache` by an attacker using what Unit 42 calls "YK" tooling; it connected over TLS to private relays (ports such as 80, 443 and 3000), not public pools.; first seen 2026-12-13
 
 ### `install.ps1`
 
@@ -638,6 +697,12 @@ type: file_name
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: miner; first-hand, confidence medium; Huntress (victim telemetry): XMRig-based miner binary used with the local Stratum relay and pointed at MoneroOcean. Not a known Windows or common software file name (our note).
 
+### `preStartInitList.web`
+
+type: file_name · ⚠ Do not block
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: persistence; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-13): file in `Temporary ASP.NET Files` that listed the "YK" miner's persistence DLL (a component Unit 42 names PHOENIX), so the DLL loaded on every application pool start with no service, scheduled task or Run key; the DLL answered NemesIIS-pattern requests lacking the attacker's secret header with an empty HTTP 200. A legitimate ASP.NET file name (our note): look for unexpected DLLs it lists, not for the file.; first seen 2026-12-13
+
 ## scheduled_task
 
 ### `D4fa56c1087`
@@ -662,7 +727,13 @@ type: scheduled_task · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (med
 
 type: scheduled_task · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
 
-- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress (victim telemetry, multiple incidents): task created with `schtasks.exe /Create /XML` and deleted shortly afterward; it masquerades as a Microsoft Device Health task (author Microsoft, hidden, fires on registration, principal S-1-5-18). Vendor spelling `\Microsoft\Windows\DeviceHealth\D[10 hex characters]`, regex `\Microsoft\Windows\DeviceHealth\D[0-9a-f]{10}`.; first seen 2026-12-12
+- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: loader; first-hand, confidence high; Huntress (victim telemetry, multiple incidents): task created with `schtasks.exe /Create /XML` and deleted shortly afterward; it masquerades as a Microsoft Device Health task (author Microsoft, hidden, fires on registration, principal S-1-5-18). Vendor spelling `\Microsoft\Windows\DeviceHealth\D[10 hex characters]`, regex `\Microsoft\Windows\DeviceHealth\D[0-9a-f]{10}`.; first seen 2026-12-12; VARIANT: Unit 42 spells the same task `\Microsoft\Windows\DeviceHealth\D<any>` (vendor `D<ID>`, no length given); different precision, not a different artifact; match ours
+
+### `\Microsoft\Windows\DeviceHealth\D<any>`
+
+type: scheduled_task · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium) · ⚠ pattern, not a literal value
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: loader; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): scheduled task deleted by the encryptor before encryption. Vendor spelling `\Microsoft\Windows\DeviceHealth\D<ID>` gives no length, so it is written with `<any>`.; first seen 2026-12-12; VARIANT: Huntress spells the same task `\Microsoft\Windows\DeviceHealth\D<10hex>` (regex `D[0-9a-f]{10}`); different precision, not a different artifact; Huntress's spelling is the more specific match
 
 ## mutex
 
@@ -672,29 +743,68 @@ type: mutex · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: marker; first-hand, confidence medium; Huntress (sample analysis): single-instance mutex of the encryptor `FileEncryptor20.dll`.; first seen 2026-12-12
 
+## http_header
+
+### `X-ATOUXL`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): request header that carries the payload URL to the injected code in the 2026-12-12 Sorry attack. Unit 42 says the header name changes every run (also `X-BEEWOS`, `X-XPRKPD`, `X-JBWHIR`) and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.; first seen 2026-12-12
+
+### `X-BEEWOS`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
+
+### `X-JBWHIR`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
+
+### `X-XPRKPD`
+
+type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: other; first-hand, confidence high; Unit 42 (honeypot: its unpatched Exchange server, network capture of Sorry runs, 2026-12-12 to 2026-12-13): one of the per-run names of the header that carries the payload URL to the injected code, with `X-ATOUXL`. Unit 42 says the name changes every run and detections should not rely on it: useful for retro-hunting past requests, not for catching new runs.
+
 ## tox_id
 
 ### `7584478F2ACF7AA64AFFAA5A6D486B83706F1602B2C2617A60287B1FB12E9A284B369A2AD0F4`
 
-type: tox_id · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: tox_id · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: contact; first-hand, confidence high; Huntress (sample analysis): qTox ID in the `README.md` ransom note, which tells victims to contact the operator through qTox, offers a test decryption and suggests a data recovery company if the operator cannot be reached.; first seen 2026-12-12
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: contact; first-hand, confidence high; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): attacker contact in the `README.md` ransom note. The same ID Huntress recovered from its own sample in a different intrusion (see C-01).; first seen 2026-12-12
 
 ## crypto_key
 
 ### `IVgBsOqxV2cWI6VsH2DIFCaJPqvgqbuNDjx/5xCp00Y=`
 
-type: crypto_key · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: crypto_key · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: crypto_material; first-hand, confidence high; Huntress (sample analysis): base64 AES-256 key hardcoded in `project.xml` that decrypts the encryptor DLL.; first seen 2026-12-12
 
 ## dotnet_module
 
+### `FileEncryptor20`
+
+type: dotnet_module · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: encryptor; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): in-memory encryptor loaded by the MSBuild inline task; no ransomware executable is written to disk.; first seen 2026-12-12; last seen 2026-12-13; VARIANT: Huntress names the same encryptor `FileEncryptor20.dll`; different precision; match both
+
 ### `FileEncryptor20.dll`
 
 type: dotnet_module · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
-- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence medium; Huntress (sample analysis): .NET encryptor assembly built against the CLR 2.0 runtime string and loaded in memory by the MSBuild loader. Huntress says its leftovers (`TestMode`, a `C:\test\` root) point to an immature or hand-built tool.; first seen 2026-12-12
+- [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence medium; Huntress (sample analysis): .NET encryptor assembly built against the CLR 2.0 runtime string and loaded in memory by the MSBuild loader. Huntress says its leftovers (`TestMode`, a `C:\test\` root) point to an immature or hand-built tool.; first seen 2026-12-12; VARIANT: Unit 42 names the same encryptor module `FileEncryptor20` (no `.dll`); different precision; match both
+
+### `single_any`
+
+type: dotnet_module · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-12; report date 2026-12-13; roles: loader; first-hand, confidence medium; Unit 42 IOC table (honeypot: Unit 42's unpatched Exchange server, our reading of the 2026-12-13 update): .NET module of the in-memory loader that the injected code downloads and runs with `Assembly.Load`; the loader starts `MSBuild.exe` with a project file whose inline C# task loads the encryptor.; first seen 2026-12-12
 
 ## command_line
 
@@ -778,8 +888,14 @@ type: other · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: encryptor; first-hand, confidence medium; Huntress (sample analysis): .NET namespace and class (`WindowsUpgrade`, `Upgrade`) of the encryptor assembly; type other because it is a class name, not a module.; first seen 2026-12-12
 
+### `nmsadm`
+
+type: other · ⚠ Do not block
+
+- [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/); first reported 2026-12-13; report date 2026-12-13; roles: persistence; first-hand, confidence low; Unit 42 (honeypot: its unpatched Exchange server, 2026-12-12): hidden local administrator account created by an automated attack using what Unit 42 calls "nms" tooling, which also enabled RDP and a WinRM listener; type other because it is a local account name. Unit 42 says the account was never used because RDP and WinRM were not reachable from the internet. A short name that legitimate administration software could also use (our note), so generic: match it only with other activity.; first seen 2026-12-12
+
 ### `zyoIIB4x7Ucv3a3yfYkWSg==`
 
-type: other · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium)
+type: other · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-12; report date 2026-12-12; roles: crypto_material; first-hand, confidence high; Huntress (sample analysis): base64 AES initialization vector hardcoded in `project.xml` with the loader key; type other because it is an IV, not a key.; first seen 2026-12-12
