@@ -7,26 +7,26 @@
 
 | Type | Distinct indicators |
 | --- | --- |
-| ipv4 | 103 |
+| ipv4 | 104 |
 | domain | 22 |
-| url | 94 |
-| ip_port | 21 |
-| sha256 | 59 |
+| url | 99 |
+| ip_port | 25 |
+| sha256 | 65 |
 | sha1 | 70 |
 | md5 | 4 |
-| file_path | 62 |
-| file_name | 75 |
+| file_path | 63 |
+| file_name | 80 |
 | scheduled_task | 16 |
 | registry_key | 3 |
 | mutex | 2 |
-| http_header | 40 |
+| http_header | 44 |
 | user_agent | 14 |
 | tox_id | 1 |
 | crypto_key | 1 |
 | dotnet_module | 3 |
 | service_name | 1 |
 | command_line | 35 |
-| other | 48 |
+| other | 55 |
 
 | Cluster | Distinct indicators |
 | --- | --- |
@@ -44,6 +44,7 @@
 | C-14 | 14 |
 | C-15 | 8 |
 | C-16 | 8 |
+| C-17 | 28 |
 
 ## Bulk lists
 
@@ -703,6 +704,12 @@ type: ipv4 · ⚠ Do not block
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: scanner; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; IOC table): sent requests from NemesIIS-related tools but no exploit request; Field Effect suggests some tools check whether a server runs IIS before exploiting. Hosting not stated.
 
+### `91.213.189[.]7`
+
+type: ipv4 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: exploit_source, payload_host, c2; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): the one server, called "vps4" in the tools, that ran the operator's NemesIIS scanning, exploit requests, callbacks, payload staging and storage against 937 target addresses (864 in Japan, 52 in Indonesia), from the first round at 2026-12-10T15:42Z to the last watchdog at 2026-12-15T18:32Z. Lupovis gives AS967 VMISS Inc., registered in Hong Kong. Our lookup (RDAP, 2026-12-19): 91.213.189[.]0/24, `US-HXKVM-20191108`, registrant Hostker LLC, HK. A rented VPS.; first seen 2026-12-10T15:42Z; last seen 2026-12-15T18:32Z
+
 ### `91.224.92[.]155`
 
 type: ipv4 · ⚠ Do not block
@@ -1228,6 +1235,36 @@ type: url · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (high)
 
 - [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-10; report date 2026-12-11; roles: c2; first-hand, confidence high; Sophos IOC CSV (sophoslabs/IoCs, added 2026-12-10) (no note): the TDGate C2 domain that Field Effect found in `nw.exe` (C-05), listed as a bare URL.
 
+### `hxxp://91.213.189[.]7:8899/GodPotato-NET4.exe`
+
+type: url · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: download_url; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): staging URL, public GodPotato privilege-escalation tool fetched by victims during the privilege-escalation passes (SYSTEM recorded on one server).; first seen 2026-12-11T21:33Z; last seen 2026-12-11T22:19Z
+
+### `hxxp://91.213.189[.]7:8899/PrintSpoofer64.exe`
+
+type: url · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: download_url; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): staging URL, public PrintSpoofer privilege-escalation tool fetched by victims during the privilege-escalation passes.; first seen 2026-12-11T21:33Z; last seen 2026-12-11T22:19Z
+
+### `hxxp://91.213.189[.]7:8899/SvcTelemetry.dll`
+
+type: url · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: download_url; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): staging URL, the DLL beacon, which the deployment tool downloads with `certutil` to `C:\Windows\Temp\SvcTelemetry.dll`; one folder records a day of delivery attempts against one server.; first seen 2026-12-12T00:22Z; last seen 2026-12-12T16:14Z
+
+### `hxxp://91.213.189[.]7:8899/egress_test.txt`
+
+type: url · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: download_url; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): staging URL, test file victims fetch to check that they can reach out at all.; first seen 2026-12-11T21:33Z; last seen 2026-12-11T22:19Z
+
+### `hxxp://91.213.189[.]7:8899/stats.aspx`
+
+type: url · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: download_url; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): staging URL, listed among the staging URLs; Lupovis does not say what it is or whether it was used.
+
 ### `hxxp://95.179.136[.]140:8080/sv1.dat`
 
 type: url
@@ -1584,6 +1621,30 @@ type: ip_port · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (h
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: payload_host; first-hand, confidence medium; Huntress IOC CSV, no description (vantage not stated); the report's IOC table shows it serving the miner batch script `f` at path `/f`. Hosting not stated.
 
+### `91.213.189[.]7:4445`
+
+type: ip_port · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: c2; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): callback listener. The tools ask a target to fetch a URL on this port whose path is `/nms` followed by the request's random value; the listener records who calls. On 2026-12-13 the callback was sent to 72 and then 513 targets; the listener outputs Lupovis reviewed hold no callback.; first seen 2026-12-13T16:36Z; last seen 2026-12-13T20:11Z
+
+### `91.213.189[.]7:8899`
+
+type: ip_port · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload_host; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): HTTP payload staging, from which victims fetched GodPotato, PrintSpoofer and `egress_test.txt` (privilege escalation on five servers in Indonesia and Singapore) and to which the `SvcTelemetry.dll` delivery pointed.; first seen 2026-12-11T21:33Z; last seen 2026-12-12T16:14Z
+
+### `91.213.189[.]7:9001`
+
+type: ip_port · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: c2; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): callback port of the `SvcTelemetry.dll` DLL beacon. Nothing Lupovis reviewed shows the DLL loading or calling back.
+
+### `91.213.189[.]7:9443`
+
+type: ip_port · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: c2; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): listener for the C# reverse beacon compiled on two Indonesian servers; both attempts failed (`IMPLANT-COMPILE-FAIL`, `INPROC-ABORT-NO-EXE`) and the listener log holds no check-in.; first seen 2026-12-12T00:12Z; last seen 2026-12-12T04:28Z
+
 ## sha256
 
 ### `02c0fd66befa3ef31122fa7dcecf43510c1f067e93e43a0427ef98a72bcdecb0`
@@ -1634,6 +1695,12 @@ type: sha256
 
 - [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: loader; first-hand, confidence high; Datadog IOC table (vantage not stated): `jer1.exe`, "WinRAR SFX + NSSM CoinMiner installer"; the network table ties it to a DNS lookup of ssl[.]aaaaaaaa[.]cyou during the `Audisrvv` NSSM miner installation. The text does not describe it.
 
+### `222941cba90078340b4a10c8e83c43e4b12db5ff9e9eedb4cb2013a164221669`
+
+type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of the second version of `beacon_src.cs`, the C# reverse beacon compiled on the victim.; VARIANT: `c8ff8924…` (Lupovis, the other version of `beacon_src.cs`)
+
 ### `29034afdc04c9ba19b0c14c4f62ac3adecebd161366f4dcb511f170b47bc4faa`
 
 type: sha256 · clusters: [C-06](clusters/C-06-multi-port-payload-server.md) (high)
@@ -1677,6 +1744,12 @@ type: sha256
 type: sha256 · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: loader; first-hand, confidence high; Acronis IOC table (sample analysis): "decrypted second stage (memory_loader.dll), tmp<hex>.tmp", run with `rundll32` and the export `DWriteCreateFactory`; it carries a hex-encoded PE that Acronis says "appears to be" the EDR killer, mapped and started in memory, so the killer would never exist as a file on disk.
+
+### `43bcbcbbda335064a64603f8ac884c0a603da17c0f9af088afbd420758d5b939`
+
+type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: loader; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of `bd.bat`, which Lupovis says holds one `certutil` download line (not quoted).
 
 ### `49802358d111c1e28a9919f50cc3e42f146381ec27bf3135c32035866ff3f377`
 
@@ -1723,6 +1796,12 @@ type: sha256
 
 - [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: webshell; first-hand, confidence medium; Datadog IOC table (vantage not stated): "Public ASP command webshell", observed as `webshell.asp`. A public web shell: a match means the tool, not one actor.
 
+### `671d8c70f9ecdc6f87dd80a526bff7cc7a0d17ed31f164cf5fe4c52764c1d371`
+
+type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 Lupovis lists for `SvcTelemetry.exe`. The text describes only the DLL beacon of that name, so what the EXE is is not stated.
+
 ### `70845295fef0c8939d1e3ee5700558f5a941b4fb680a1b899063cb0a26904f64`
 
 type: sha256 · ⚠ Do not block
@@ -1758,6 +1837,12 @@ type: sha256 · clusters: [C-15](clusters/C-15-1ps1-python-loader.md) (medium)
 type: sha256
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: payload; first-hand, confidence high; Field Effect (payload retrieval): `cve.exe`, retrieved by Field Effect from the staging server 45.248.9[.]172; not yet analysed.
+
+### `8524fbc0d73e711e69d60c64f1f1b7bef35c986705880643dd4d5e17779e586d`
+
+type: sha256
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: tool; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of `PrintSpoofer64.exe` (public tool) staged on 91.213.189[.]7:8899 by the C-17 operator; a match shows the tool, not this operator.
 
 ### `8f5017d7ef7275b104eb17feb92a83b93ca3fb2288541e4489fa8e03211c12e7`
 
@@ -1815,6 +1900,7 @@ type: sha256
 type: sha256
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-10; report date 2026-12-12; roles: tool; first-hand, confidence medium; Huntress IOC table and CSV (vantage not stated): `godpotato-net4.exe`, the public GodPotato privilege-escalation tool (Update #1 saw it in one incident's victim telemetry); a match shows the tool, not NemesIIS activity.
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: tool; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of `GodPotato-NET4.exe` (public tool) staged on 91.213.189[.]7:8899 by the C-17 operator; a match shows the tool, not this operator.
 
 ### `9b37d451a5ff56a337a5398713326e98b07f70c672e3a1fd642dfc68a016d97b`
 
@@ -1895,6 +1981,12 @@ type: sha256
 
 - [Datadog](https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/); first reported 2026-12-11; report date 2026-12-11; roles: payload; first-hand, confidence high; Datadog IOC table (vantage not stated): "Polygon EtherHiding C2 implant", observed as `msedge.exe`, `svchost.exe` and `iis2shell.exe`; one of three implant hashes Datadog lists (that these three are the versions behind the swapped download URL is our reading: Datadog does not map them to the swaps, and "swapped three times" could mean four versions). Datadog says the exploit command downloads a backdoor named `msedge.exe` and saves it as `C:\windows\Temp\svchost.exe`, that in 48 hours the attacker swapped the binary behind the download URL three times (each version with fewer VirusTotal detections than the last), and that the backdoor reads its C2 domain from a Polygon smart contract through a legitimate API (EtherHiding).
 
+### `c8ff89247e47bae1f5d2859503bca405d198eedd9b766cef9a022e73e73a4048`
+
+type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of `beacon_src.cs`, the C# reverse beacon sent as source and compiled on the victim with the .NET compiler Windows ships; it connects to 91.213.189[.]7:9443, announces `NMSRV12|`, polls every 12 seconds and ends output with `<<END>>`.; VARIANT: `222941cb…` (Lupovis, the second version of `beacon_src.cs`)
+
 ### `cbbead3b9a7ca5f38ef307b5d42a08cf5344b64f0a149d629b33a9be7fb484a1`
 
 type: sha256
@@ -1906,6 +1998,12 @@ type: sha256
 type: sha256 · clusters: [C-13](clusters/C-13-wx-hta-miner.md) (medium)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: miner; first-hand, confidence medium; Acronis IOC table: "wx.exe (XMRig)", the miner of the wx operator, active from 11:20 UTC on 2026-12-10 (Acronis clustering confidence: high; ours: medium), saved as `C:\ProgramData\b\wx.exe`. A build of the public XMRig miner: a match means this miner build, not necessarily this operator (our note).
+
+### `df15eebcccfcbc6898bf59a61e46dd3098db33cd06da2ff234457cbb9ddc59b5`
+
+type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): SHA-256 of `SvcTelemetry.dll`, a DLL beacon built on the operator's server with a cross compiler, meant to be downloaded to `C:\Windows\Temp\`, registered under `AppInit_DLLs` and to call back on port 9001. Lupovis did not analyse it and saw nothing showing it load or call back.
 
 ### `e6c868b117119c29beb7d369093f8ee9690efacba12a8f666cdc139ca757ef9c`
 
@@ -2652,6 +2750,12 @@ type: file_path · ⚠ Do not block · ⚠ pattern, not a literal value
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: staging_path; first-hand, confidence low; Huntress (victim telemetry): temporary file that `whoami` output is written to during code-execution checks. Vendor spelling `C:\Windows\Temp\KB<digits>.tmp`; the IOC CSV carries a truncated `C:\Windows\Temp\KB`. A KB-numbered temp file name can occur legitimately (our note).
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: staging_path; first-hand, confidence low; Field Effect (victim telemetry, Variant F): output file of a `whoami` check. Vendor spellings `C:\Windows\Temp\KB<digits>.tmp` (IOC table) and `c:\windows\temp\KB<digits>.tmp` (text). A KB-numbered temp file name can occur legitimately (our note).
 
+### `C:\Windows\Temp\SvcTelemetry.dll`
+
+type: file_path · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload, persistence; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): where the deployment tool downloads the DLL beacon with `certutil` before registering it under `AppInit_DLLs` with the signed-DLL requirement switched off; delivery attempts against one server.; first seen 2026-12-12T00:22Z; last seen 2026-12-12T16:14Z
+
 ### `C:\Windows\Temp\biont_status.log`
 
 type: file_path · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
@@ -2871,6 +2975,7 @@ type: file_name
 type: file_name
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence medium; Huntress (victim telemetry, one incident): public GodPotato privilege-escalation tool fetched from GitHub with `certutil.exe` and saved as `C:\Windows\Temp\gp.exe`. Update #7 says Huntress Managed AV sees widespread GodPotato use. A match means the public tool, not NemesIIS.
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: tool; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): public privilege-escalation tool the C-17 operator fetched to victims from its staging port; a match shows the tool, not this operator.
 
 ### `HOSTNAME.EXE`
 
@@ -2880,6 +2985,18 @@ type: file_name · ⚠ Do not block
 - [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys); first reported 2026-12-09; report date 2026-12-11; roles: tool; first-hand, confidence low; Sophos (customer telemetry; report text): vendor spelling `hostname`; one of the most frequent discovery commands (with `whoami`, `systeminfo` and `ipconfig`) that `cmd.exe` ran under `w3wp.exe` in the first, automated post-exploitation activity. A legitimate Windows binary.
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: tool; first-hand, confidence low; Acronis (endpoint telemetry): vendor spelling `hostname`; run by the WinWatchdog operator (C-10) as `hostname & whoami` before its installer, and by the nms reconnaissance (C-11) one command per request with `whoami`, `set` and `appcmd list sites`. A legitimate Windows binary.
 - [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): discovery command run from the IIS worker after initial exploitation; vendor spelling `hostname` in the text and `hostname.exe` in its hunting query. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. A legitimate Windows binary.
+
+### `NMSPLANT<any>.txt`
+
+type: file_name · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): file the tools plant in the web root to test write access, named `NMSPLANT`, the request's random value, then `.txt` (vendor spelling `NMSPLANT<random>.txt`). Requests for it also appear in IIS logs.
+
+### `PrintSpoofer64.exe`
+
+type: file_name
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: tool; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): public privilege-escalation tool the C-17 operator fetched to victims from its staging port; a match shows the tool, not this operator.
 
 ### `README.md`
 
@@ -2902,6 +3019,12 @@ type: file_name · ⚠ Do not block
 
 - [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet); first reported 2026-12-09; report date 2026-12-12; roles: tool; first-hand, confidence low; Huntress (victim telemetry): Windows binary seen beneath the loader's `cmd.exe` during discovery (`route print`). Listed in the IOC CSV with no description; a legitimate Windows binary.
 - [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/); first reported 2026-12-11; report date 2026-12-12; roles: tool; first-hand, confidence low; Microsoft (observed activity; telemetry type not stated): `route print` run from the IIS worker after initial exploitation; vendor spelling `route.exe` in its hunting query. Microsoft's hunting query says these commands were observed after exploitation of both CVE-2026-142748 and CVE-2026-105519. A legitimate Windows binary.
+
+### `SvcTelemetry.exe`
+
+type: file_name · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: payload; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): file Lupovis lists for defenders to look for, with a hash; not described in the text. An innocuous-looking name, so medium (our judgment).
 
 ### `SweetPotato.exe`
 
@@ -2967,6 +3090,12 @@ type: file_name · ⚠ Do not block
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: loader; first-hand, confidence low; Acronis (endpoint telemetry): batch script of the netsrv operator, active from 15:00 UTC on 2026-12-09 (Acronis: "Not assessed" clustering confidence; objective unconfirmed): it stops competing miners (`xmrig.exe`) and several other processes, copies PowerShell to `C:\ProgramData\pwsh.exe` and hides it, adds a Defender exclusion for `C:\ProgramData\netsvc`, downloads `netsrv.exe` into that folder as `netsvc.exe` with a configuration file, then runs two loops: one restarts `netsvc.exe` every five seconds, the other kills every two seconds any process whose name contains "agent" or "edge". A short generic name (our note); part of C-06, left untagged.; first seen 2026-12-09T15:00Z
 
+### `bd.bat`
+
+type: file_name · ⚠ Do not block
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: loader; first-hand, confidence low; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): batch file of the C-17 operator holding one `certutil` download line. A generic name.
+
 ### `biont_status.log`
 
 type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
@@ -3004,6 +3133,12 @@ type: file_name
 type: file_name · ⚠ Do not block
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: loader; relayed, confidence low; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): worm loader file name. Generic name.
+
+### `egress_test.txt`
+
+type: file_name · ⚠ Do not block
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: other; first-hand, confidence low; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): test file the C-17 operator's victims fetched to check outbound access. A generic name.
 
 ### `finalnimagent.exe`
 
@@ -3459,6 +3594,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 type: http_header
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; first-hand, confidence medium; Field Effect (victim telemetry, two servers on 2026-12-11 and 2026-12-14; Update 10): request header whose value the injected code passes to `cmd.exe` as arguments, waiting for the process to finish; standard IIS logs do not record it, so Field Effect advises adding it as a custom logging field. Some campaigns generate a new header name per run (Update 11), so the name is mainly for retro-hunting.; first seen 2026-12-11; last seen 2026-12-14
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: other; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): request header carrying a command, whose output the tools expect back in a response header; in 40 of 400 sampled requests. Not in default IIS logs.
 
 ### `X-Cache`
 
@@ -3478,6 +3614,7 @@ type: http_header
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; Update 10): request header whose contents an exploit payload runs as a command; in the requests observed (from 107.172.10[.]154) it would return `NMS-` followed by the computer name, user name and processor architecture. Field Effect also cites SANS ISC on an `X-Cmd` header, and lists it among SOCRadar's fileless-loader headers (relayed row).
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): command header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers.
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: other; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): later name of the command request header; in 11 of 400 sampled requests.
 
 ### `X-Correlation-ID`
 
@@ -3555,26 +3692,33 @@ type: http_header · ⚠ Do not block
 
 type: http_header
 
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (IIS logs and endpoint telemetry): response header with a random value that the in-process probe from 23.166.88[.]6 adds so the sender can confirm exploitation; visible only where reverse-proxy or WAF logs record response headers.; first seen 2026-12-09T08:56Z; VARIANT: `X-Marker: PWNED-<any>` and `X-Marker: LPGYVlacnaZM` (Field Effect honeypot sensors, other tools' values in the same header); `X-Marker: hackedhacked` (Acronis; a WARP scanner's success marker with a fixed value and HTTP status 888, possibly a different tool, our reading)
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (IIS logs and endpoint telemetry): response header with a random value that the in-process probe from 23.166.88[.]6 adds so the sender can confirm exploitation; visible only where reverse-proxy or WAF logs record response headers.; first seen 2026-12-09T08:56Z; VARIANT: `X-Marker: NMS-<8hex>` (Lupovis, the C-17 operator's marker), `X-Marker: PWNED-<any>` and `X-Marker: LPGYVlacnaZM` (Field Effect honeypot sensors, other tools' values in the same header); `X-Marker: hackedhacked` (Acronis; a WARP scanner's success marker with a fixed value and HTTP status 888, possibly a different tool, our reading)
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): response header in which a vulnerable server returns the request's random `NMS-<8hex>` marker; the operator counts a hit only when the exact value comes back.
 
 ### `X-Marker: LPGYVlacnaZM`
 
 type: http_header
 
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: marker; first-hand, confidence high; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; IOC table): fixed value an in-process probe sets in the `X-Marker` response header. Our reading: the 'fixed X-Marker value' tool of 176.120.22[.]147 (Update 10 and IOC table), which used a new user agent on each request.; VARIANT: `X-Marker` with a random value (Field Effect) and `X-Marker: hackedhacked` (Acronis): other tools' values in the same header
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: marker; first-hand, confidence high; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; IOC table): fixed value an in-process probe sets in the `X-Marker` response header. Our reading: the 'fixed X-Marker value' tool of 176.120.22[.]147 (Update 10 and IOC table), which used a new user agent on each request.; VARIANT: `X-Marker: NMS-<8hex>` (Lupovis, the C-17 operator's marker in the same header), `X-Marker` with a random value (Field Effect) and `X-Marker: hackedhacked` (Acronis): other tools' values in the same header
+
+### `X-Marker: NMS-<8hex>`
+
+type: http_header · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): the operator's marker test: each request carries a fresh `NMS-` plus eight hex characters (12 characters, the length of the public template's marker it replaces), returned in `X-Marker` by a vulnerable server. Nothing is run or written.; first seen 2026-12-10T15:42Z; last seen 2026-12-14; VARIANT: `X-Marker: PWNED-<any>`, `X-Marker: LPGYVlacnaZM` (Field Effect) and `X-Marker: hackedhacked` (Acronis, Field Effect), other tools' values in the same header
 
 ### `X-Marker: PWNED-<any>`
 
 type: http_header · ⚠ pattern, not a literal value
 
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; Update 10): response header one tool's payload would set after running `whoami` through `WScript.Shell`, with the user name after `PWNED-`; some of its requests encode key characters as full-width Unicode. Sent from 34.47.245[.]141, 34.84.39[.]66 and 34.92.109[.]73.; VARIANT: `X-Marker` with a random value (Field Effect, in-process probe on a monitored server) and `X-Marker: hackedhacked` (Acronis): other tools' values in the same header
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; Update 10): response header one tool's payload would set after running `whoami` through `WScript.Shell`, with the user name after `PWNED-`; some of its requests encode key characters as full-width Unicode. Sent from 34.47.245[.]141, 34.84.39[.]66 and 34.92.109[.]73.; VARIANT: `X-Marker: NMS-<8hex>` (Lupovis, the C-17 operator's marker in the same header), `X-Marker` with a random value (Field Effect, in-process probe on a monitored server) and `X-Marker: hackedhacked` (Acronis): other tools' values in the same header
 
 ### `X-Marker: hackedhacked`
 
 type: http_header · ⚠ Do not block
 
-- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: marker; first-hand, confidence medium; Acronis (partner's IIS logs aligned with endpoint telemetry; one small-business domain controller that also published RD Web Access): a scanner operating through Cloudflare WARP tested about 50 .NET build paths; a successful probe returned HTTP status 888 with this response header, "indicating" the scanner had identified the server as vulnerable. Acronis's hunting list calls HTTP 888 the mark of a third-party scanner. A scanner's marker of unknown intent (our reading), so not marked for blocking.; first seen 2026-12-10T08:42Z; VARIANT: `X-Marker` with a random value (Field Effect, added by an in-process probe from 23.166.88[.]6 on 2026-12-09; the same header name with a different value, possibly a different tool, our reading)
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (vantage not stated; Update 10 and IOC table): Field Effect says it also observed this response header, which researchers (Acronis) associate with a scanner that returns HTTP status 888.; VARIANT: `X-Marker` with a random value, `X-Marker: PWNED-<any>` and `X-Marker: LPGYVlacnaZM` (Field Effect): other tools' values in the same header
+- [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: marker; first-hand, confidence medium; Acronis (partner's IIS logs aligned with endpoint telemetry; one small-business domain controller that also published RD Web Access): a scanner operating through Cloudflare WARP tested about 50 .NET build paths; a successful probe returned HTTP status 888 with this response header, "indicating" the scanner had identified the server as vulnerable. Acronis's hunting list calls HTTP 888 the mark of a third-party scanner. A scanner's marker of unknown intent (our reading), so not marked for blocking.; first seen 2026-12-10T08:42Z; VARIANT: `X-Marker: NMS-<8hex>` (Lupovis, the C-17 operator's marker in the same header), `X-Marker` with a random value (Field Effect, added by an in-process probe from 23.166.88[.]6 on 2026-12-09; the same header name with a different value, possibly a different tool, our reading)
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (vantage not stated; Update 10 and IOC table): Field Effect says it also observed this response header, which researchers (Acronis) associate with a scanner that returns HTTP status 888.; VARIANT: `X-Marker: NMS-<8hex>` (Lupovis, the C-17 operator's marker in the same header), `X-Marker` with a random value, `X-Marker: PWNED-<any>` and `X-Marker: LPGYVlacnaZM` (Field Effect): other tools' values in the same header
 
 ### `X-Mzlvcq`
 
@@ -3587,6 +3731,24 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 type: http_header
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (victim telemetry, one server; Update 10): request header supplying the identifier for an in-process probe that returns `NEMESIIS-RCE:` and the server name without starting a process; not in standard IIS logs. The IOC table also lists 192.42.116[.]100 as an `X-NT` probe source.
+
+### `X-Nms-F1`
+
+type: http_header · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): response header Lupovis lists with the operator's markers; its role is not described.
+
+### `X-Nms-O<digits>`
+
+type: http_header · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): response header names `X-Nms-O1` to `X-Nms-O11` in which later variants of the tools expect the marker back.
+
+### `X-Nonce`
+
+type: http_header · ⚠ Do not block
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence low; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): response header Lupovis lists with the operator's markers; its role is not described. A generic name.
 
 ### `X-NxD`
 
@@ -4200,11 +4362,53 @@ type: other · clusters: [C-11](clusters/C-11-nms-cloud-credential-collector.md)
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: marker; first-hand, confidence medium; Acronis (endpoint telemetry; IOC table "tool markers"): environment variable used by `nemesis_collect.ps1` (its value is not given). Type other because it is a variable name.; first seen 2026-12-10
 - [Field Effect (via researchers)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: marker; relayed, confidence medium; Field Effect relays unnamed researchers (IOC table): credential collector marker.
 
+### `NMS-<8hex>`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): random marker value each exploit request carries. Field Effect's honeypot saw a different tool echo `NMS-` plus twelve hex characters, so the prefix alone is not unique to this operator (our note).
+
+### `NMS<8hex>`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): random value form without the hyphen; Lupovis also lists the prefixes `NMSK`, `NMSC`, `NMSV`, `NMSD`, `NMSE`, `NMSB`, `NMSH` and `NMSX`.
+
+### `NMSRV12|<any>|<any>|<PID>`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium) · ⚠ pattern, not a literal value
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: marker, c2; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): first line the C# reverse beacon sends to 91.213.189[.]7:9443: `NMSRV12|`, machine name, domain and user, process ID (vendor spelling `NMSRV12|<machine>|<domain\user>|<pid>`); the server answers `IDLE` when it has nothing to send. Raw TCP.
+
 ### `Nx-zD`
 
 type: other
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: marker; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; Update 10): marker string in the exploit requests of the Nx-zD operator (45.138.12[.]0/24), combined with an `X-NxD` header.
+
+### `SHA256:+TdNDTijrep2EnkBmbb2oVxrmAUEeNKflsFCKRrdKqA`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: crypto_material; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): ed25519 SSH key fingerprint on the operator's server, comment `pen-deploy-2026-12-05`. Lupovis says all its indicators belong to the operator; which keys are authorized on the server or used from it is not stated.
+
+### `SHA256:5mblRRBj9kQtC2zCp1JJz+LrC+TNZnHhPcsjc4mxh1o`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: crypto_material; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): ed25519 SSH key fingerprint on the operator's server, comment `debian12`. Lupovis says all its indicators belong to the operator; which keys are authorized on the server or used from it is not stated.
+
+### `SHA256:ZbRgJ6sbAI/xceqBOiI7ZcjsswAdCrxkm1V09EcHGJo`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: crypto_material; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): ed25519 SSH key fingerprint on the operator's server, comment `my_vps_key`. Lupovis says all its indicators belong to the operator; which keys are authorized on the server or used from it is not stated.
+
+### `SHA256:bq95cp8yujL7qd2Fm34kZtStK6EdFD3pORdjygtsEz8`
+
+type: other · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (medium)
+
+- [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: crypto_material; first-hand, confidence high; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): ed25519 SSH key fingerprint on the operator's server, comment `root@O-2456780`. Lupovis says all its indicators belong to the operator; which keys are authorized on the server or used from it is not stated.
 
 ### `WinUpdateE7RH`
 
