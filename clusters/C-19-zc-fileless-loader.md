@@ -67,7 +67,7 @@ No infrastructure (addresses, domains or URLs) is published in the relay. The cl
   - `SysSh2`, `hwmjob` and `zc<digits>`;
   - the ten SHA-256 values.
 
-  Generic and untagged: `X-Cmd` (other tools use it), `X-K`, `X-Sid`, `X-Dst` and `/a.aspx`; their context names this cluster. The `X-Marker` values `zn`/`zc` plus eight characters are not rows: the exact length and character set are not given.
+  Untagged: `X-Cmd`, because other tools also use it (medium and blockable, as on its rows from other sources), and the generic `X-K`, `X-Sid`, `X-Dst` and `/a.aspx` (low, not blockable); their context names this cluster. The `X-Marker` values `zn`/`zc` plus eight characters are not rows: the exact length and character set are not given.
 - [detections.md](../detections.md): [D-01](../detections.md#d-01-nemesiis-exploit-request-in-iis-or-proxy-logs) (the header set and `X-Marker` values, with enhanced logging). Recycling the application pool removes the in-memory loader, though that does not show the server is clean (Field Effect).
 
 ## Discrepancies and variants
