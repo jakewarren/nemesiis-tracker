@@ -1,6 +1,6 @@
 # C-10: WinWatchdog EDR killer (179.43.175[.]22)
 
-**Cluster confidence:** high · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** high · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -20,6 +20,7 @@ _How each source names this activity._
 | --- | --- | --- |
 | Acronis | WinWatchdog ("which we track as WinWatchdog after the scheduled task it uses to reinstall its implant"); an EDR-killer operation | [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) |
 | Field Effect | Variant E: security-tool disabling and persistence | [Field Effect, Update 5](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748) |
+| Blackpoint Cyber (relayed by Field Effect; not processed) | FleetAgent V8, for the implant `v8agent.exe` | [Field Effect, Update 10](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), relaying [Blackpoint Cyber](https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/) |
 | Sophos | No name: the host, URLs and hashes in its IOC CSV ("From attack chain originating with avkiller_2d.zip; related to EDR killer"); payload detections `ATK/KillAV-PO` and `CXmal/KillAV-HU` | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys) |
 
 ## Timeline (UTC)
@@ -62,13 +63,14 @@ _Defanged indicators only._
 | Indicator (defanged) | Role | Hosting | First–last seen | Sources |
 | --- | --- | --- | --- | --- |
 | 179.43.175[.]22 | payload_host; c2 (port 443) | not stated; Acronis notes the same /16 holds a ScreenConnect server in Ctrl-Alt-Intel's FudCrypt operator indicators, "a weak signal" it does not treat as a link | 2026-12-09 to 2026-12-10 (Acronis's wave) | Acronis, Field Effect, Sophos |
-| 179.43.175[.]22[.]nip[.]io and hxxps://179.43.175[.]22[.]nip[.]io/dl/avkiller_2d.zip, `/dl/v8agent.exe` | payload_host, download_url | nip[.]io wildcard DNS for the address above | 2026-12-09 to 2026-12-10 | Acronis, Field Effect, Sophos |
+| 179.43.175[.]22[.]nip[.]io and hxxps://179.43.175[.]22[.]nip[.]io/dl/avkiller_2d.zip, `/dl/v8agent.exe` | payload_host, download_url; c2 (WebSocket, `wss://179.43.175[.]22[.]nip[.]io/agent`, Blackpoint via Field Effect) | nip[.]io wildcard DNS for the address above | 2026-12-09 to 2026-12-10 | Acronis, Field Effect, Sophos; Field Effect (via Blackpoint Cyber) for the WebSocket C2 |
 | hxxps://179.43.175[.]22/dl/credscan6.ps1 | download_url | same address | 2026-12-10 (one server) | Acronis |
-| 179.43.140[.]215 | exploit_source | not stated (same /16) | 2026-12-10T03:13Z | Acronis |
+| 179.43.140[.]215 | exploit_source | not stated (same /16) | 2026-12-10T03:13Z | Acronis; Field Effect (via researchers), very likely Acronis's |
 
 ## Indicators and detections
 
 - [indicators.md](../indicators.md): C-10 high: the two addresses, the nip[.]io host, the three URLs, `avkiller_2d.zip`, `v8agent.exe`, `C:\ProgramData\winsvc.exe`, the `WinComponent` Run values, shortcut and task, the `WinWatchdog`, `ZV7HqjIjz5` and `ZV7HqjIjz5Svc` tasks, `config_oegzvp.tmp`, the status logs, `ARTEX-P5-DONE`, the hashes of the package, `WINMM.dll`, the encrypted and decrypted second stage and the implant (Acronis, Field Effect), and Sophos's SHA-1 hashes of `v8agent.exe`, `avkiller_2d.zip`, its `winmm.dll` and the EDR-killer file (Sophos also has name rows for `avkiller_2d.zip` and `config_oegzvp.tmp`, from those hashes' labels). C-10 medium: `%TEMP%\W<digits>\`, `%TEMP%\W<digits>\zoom.exe`, `%APPDATA%\zoom.exe`, and Sophos's three hashes "Related to v8agent.exe" (relation not explained). Generic and untagged: `zoom.exe` and its signed hash, `WINMM.dll`, the `WinUpdate` task and the three vulnerable-driver hashes.
+- Field Effect's relayed rows (Updates 10 to 12 and its IOC table, via Blackpoint Cyber and unnamed researchers) carry C-10 high: the FleetAgent V8 and package hashes, the nip[.]io host, mutex `Global\pdbehhhxzp`, the random-suffix examples `WinUpdateE7RH`, `WinUpdateZUJS3` and `WinComponentJVHZF`, the `ZV7HqjIjz5` tasks, the status logs and 179.43.140[.]215. The `ARTEX-AVK-` status prefix is C-10 medium. Relays add no observation to the evidence base.
 - [detections.md](../detections.md): [D-19](../detections.md#d-19-security-tool-disabling-and-persistence-from-the-iis-worker) (installer persistence, side-load, UAC bypass, EDR killer and status lines); [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (the compiler-then-shell sequence); [D-24](../detections.md#d-24-sophos-product-coverage-named-by-sophos) and [D-25](../detections.md#d-25-acronis-product-coverage-named-by-acronis) (vendor coverage).
 
 ## Discrepancies and variants
@@ -79,6 +81,7 @@ _Where sources disagree or differ._
 | --- | --- | --- | --- |
 | Number of persistence methods | Field Effect / Acronis | Field Effect counts six methods; Acronis describes five layers (the `WinComponent` Run value in HKCU and HKLM, the shortcut and three tasks) plus the loader's own two tasks | Neither: the same mechanisms, with the Run value counted once or twice (our reading) |
 | Hash types | Acronis / Sophos | Acronis gives SHA-256 values for the package and implant, Sophos SHA-1 values for the same files; the types differ, so the files cannot be compared | Neither (not comparable) |
+| Persistence names | Acronis / Field Effect (via researchers and Blackpoint Cyber) | Acronis names the Run value and tasks `WinComponent` and `WinUpdate`; Field Effect relays installations whose names carry a random suffix (`WinUpdateZUJS3`, `WinComponentJVHZF`, `WinUpdateE7RH`) and status lines beginning `ARTEX-AVK-` rather than `ARTEX-P5-` | VARIANT (match the prefixes) |
 | The name AVKiller | Acronis / Sophos | The archive name matches Sophos's EDR-killer family name "AVKiller"; Acronis says neither the techniques nor the indicators match Sophos's published reporting on that family | Neither: a shared label (Acronis) |
 
 ## Possibly related
@@ -92,12 +95,12 @@ None. Acronis's reading that the Zoom loader template may come from the FudCrypt
 - **Who reads the status lines:** Acronis says the machine-readable output "suggests" an automated operator; neither Acronis nor Field Effect ties the `ARTEX-P5-` prefix to the ARTEX platform or to Sophos's and Microsoft's ARTEX reporting (Acronis found no link beyond the name). [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/) says ARTEX "frequently writes its framework name and an intent number into the commands it runs" (its example `cmd /c echo artex-7421`); whether `P5` is such a number is not reported, and Field Effect notes that the formats differ.
 - **Scale:** Acronis gives no server count for the wave; how many servers ran the EDR killer (app pool as local administrator) is not reported.
 - **Follow-on:** Acronis has seen no encryption or lateral movement from WinWatchdog so far, but calls removing endpoint protection typical of access brokers and ransomware affiliates; who uses the prepared servers is unknown.
-- **The implant:** what `winsvc.exe` / `v8agent.exe` does beyond beaconing to port 443 is not described.
+- **The implant:** Blackpoint Cyber, relayed by Field Effect, identifies `v8agent.exe` as FleetAgent V8, a Go remote access trojan whose C2 is a WebSocket at `wss://179.43.175[.]22[.]nip[.]io/agent`, with mutex `Global\pdbehhhxzp`. Its commands are not described in any report processed here; Blackpoint's report is not processed.
 - **FudCrypt:** whether the operator is a FudCrypt customer is not established.
 
 ## Sources
 
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): One server, nine visitors; WinWatchdog; Hunting; Indicators of compromise
-- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 5 (Variant E) and Update 6 (payload analysis)
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 5 (Variant E), Update 6 (payload analysis), Update 10 (2026-12-14, relaying [Blackpoint Cyber](https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/), not processed) and the IOC table as of 2026-12-16
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10 and 2026-12-11)
 - [Microsoft: Critical ASP.NET and IIS vulnerabilities: Exploitation, mitigation, and Microsoft guidance](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/) (2026-12-11, updated 2026-12-12): ARTEX post-breach activity (the `artex-7421` command marker), compared under Open questions and Possibly related; not a source of C-10 activity

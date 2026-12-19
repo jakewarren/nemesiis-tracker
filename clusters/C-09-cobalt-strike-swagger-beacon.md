@@ -1,6 +1,6 @@
 # C-09: Cobalt Strike beacon from 38.33.137[.]165 (Swagger profile)
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -58,7 +58,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): 38.33.137[.]165, its port 21053, the `Wmdrb` URL and its three hashes (the URL and SHA-256 also from Sophos), the two `/Swagger/` URIs, the cookie name and the POST parameter are C-09 medium, as are Acronis's `Wmdrb` URL and the comment `<# Validate cluster node certificate chain #>` (first-hand) and the C2 38.33.137[.]165:21053 (first-hand), and its relayed URI and hash (`Acronis (via Rapid7)`, SAME-EVENT?: Rapid7). The beacon's user agent, its license ID (watermark) `987654321` and its two spawn-to processes are generic (low, not to block) and untagged.
+- [indicators.md](../indicators.md): 38.33.137[.]165, its port 21053, the `Wmdrb` URL and its three hashes (the URL and SHA-256 also from Sophos), the two `/Swagger/` URIs, the cookie name and the POST parameter are C-09 medium, as are Acronis's `Wmdrb` URL and the comment `<# Validate cluster node certificate chain #>` (first-hand) and the C2 38.33.137[.]165:21053 (first-hand), and its relayed URI and hash (`Acronis (via Rapid7)`, SAME-EVENT?: Rapid7). Field Effect's IOC table relays the C2 38.33.137[.]165:21053 from researchers (`Field Effect (via researchers)`, C-09 medium, very likely Rapid7's or Acronis's). The beacon's user agent, its license ID (watermark) `987654321` and its two spawn-to processes are generic (low, not to block) and untagged.
 - [detections.md](../detections.md): [D-23](../detections.md#d-23-cobalt-strike-beacon-with-swagger-uris-to-3833137165) (the beacon's network profile), [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (PowerShell `Net.WebClient` `DownloadString` with `IEX` under `w3wp.exe`).
 
 ## Discrepancies and variants
@@ -90,3 +90,4 @@ None. Field Effect (Update 3, 2026-12-09T23:40Z) relays unnamed vendors on Cobal
 - [Rapid7: NemesIIS (CVE-2026-142748): Critical Unauthenticated Remote Code Execution In Microsoft .NET Framework](https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework/), Rapid7 observed exploitation (Cobalt Strike deployment) and Indicators of compromise (Cobalt Strike config, File hashes), added in the update of 2026-12-09
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-11), possibly relaying Rapid7
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): Validate: A Cobalt Strike access operation; Indicators of compromise
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), IOC table as of 2026-12-16 (relay of researchers only)

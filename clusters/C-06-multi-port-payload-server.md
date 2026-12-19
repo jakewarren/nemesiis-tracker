@@ -1,6 +1,6 @@
 # C-06: Multi-port payload server 180.71.194[.]241
 
-**Cluster confidence:** high · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** high · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -71,7 +71,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): C-06 high: 180.71.194[.]241, ports 4999 and 5999 and their `/s` URLs, 59.96.60[.]100:6767 and its URL, the hash of `f`, the `netsrv` and `tesst.json` hosts, URLs and hashes (Huntress, Sophos, Acronis), `C:\ProgramData\netsvc`, `C:\ProgramData\netsvc\netsvc.exe` and `C:\ProgramData\pwsh.exe`. C-06 medium: the port-1999 values (Field Effect), port 9999, Sophos's `/s` URLs on ports 1999, 6999 and 9999 and its two hashes of `s`, and 104.243.43[.]115:443. C-06 low: 141.95.72[.]59:443 and 15.235.234[.]199:443 (not marked for blocking). Untagged and generic: `b.bat` and `netsvc.exe`. The bulk rows for port 5999 (Huntress) carry no cluster column.
+- [indicators.md](../indicators.md): C-06 high: 180.71.194[.]241, ports 4999 and 5999 and their `/s` URLs, 59.96.60[.]100:6767 and its URL, the hash of `f`, the `netsrv` and `tesst.json` hosts, URLs and hashes (Huntress, Sophos, Acronis), `C:\ProgramData\netsvc`, `C:\ProgramData\netsvc\netsvc.exe` and `C:\ProgramData\pwsh.exe`. C-06 medium: the port-1999 values (Field Effect), port 9999, Sophos's `/s` URLs on ports 1999, 6999 and 9999 and its two hashes of `s`, and 104.243.43[.]115:443. C-06 low: 141.95.72[.]59:443 and 15.235.234[.]199:443 (not marked for blocking). Untagged and generic: `b.bat` and `netsvc.exe`. The bulk rows for port 5999 (Huntress) carry no cluster column. Field Effect's IOC table relays `C:\ProgramData\pwsh.exe` from researchers ("mining operation linked to 180.71.194[.]241"; C-06 high, very likely Acronis's value).
 - [detections.md](../detections.md): [D-21](../detections.md#d-21-download-url-with-a-numeric-host-in-a-command-line) (numeric-host URLs in command lines); [D-19](../detections.md#d-19-security-tool-disabling-and-persistence-from-the-iis-worker) (the Defender exclusion, hidden PowerShell copy and process-kill loop).
 
 ## Discrepancies and variants
@@ -105,5 +105,5 @@ None. The `netsrv` miner hosts and the Update #3 batch script, possibly related 
 
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): Miners competing for the same servers; Indicators of compromise
 - [Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), IOC table, and [IOC CSV, commit 26d6787](https://github.com/huntresslabs/threat-intel/blob/26d6787bc08e430548d4a60cf22d23440989c714/2026/2026-12/20261210_IoC_NemesIIS.csv)
-- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 8 (2026-12-11), Payload delivery and IOC table
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 8 (2026-12-11), Payload delivery and IOC table (as of 2026-12-16)
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10 and 2026-12-11)

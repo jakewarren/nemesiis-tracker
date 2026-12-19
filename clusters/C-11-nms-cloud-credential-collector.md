@@ -1,6 +1,6 @@
 # C-11: nms cloud-credential and machine-key collector (coral-86 relays)
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -58,7 +58,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): C-11 medium: the three relay hosts and Sophos's `nc.ps1` URLs and hashes, 172.245.80[.]44:443, `C:\Windows\Temp\ps_7194d050.dat`, `nemesis_collect.ps1`, `nms-6f2a91c4`, `NEM_C2`, `%TEMP%\nemesis_part_<digits>.txt`, and `C:\Windows\Temp\nms<digits>.txt`. `ENDNMSS`, which Acronis lists among the nms markers, is tagged C-08 medium (Field Effect's first-hand marker) with `ALSO-LINKED: C-11 medium`. Not tagged: the web shell password `nmOps7k2x` and `_vti_<any>.aspx`, which Acronis says "may belong" here without confirmation.
+- [indicators.md](../indicators.md): C-11 medium: the three relay hosts and Sophos's `nc.ps1` URLs and hashes, 172.245.80[.]44:443, `C:\Windows\Temp\ps_7194d050.dat`, `nemesis_collect.ps1`, `nms-6f2a91c4`, `NEM_C2`, `%TEMP%\nemesis_part_<digits>.txt`, and `C:\Windows\Temp\nms<digits>.txt`. `ENDNMSS`, which Acronis lists among the nms markers, is tagged C-08 medium (Field Effect's first-hand marker) with `ALSO-LINKED: C-11 medium`. Field Effect's IOC table relays 172.245.80[.]44:443, `nms-6f2a91c4`, `NEM_C2` and `nemesis_collect.ps1` from researchers (C-11 medium; very likely Acronis's values). Not tagged: the web shell password `nmOps7k2x` and `_vti_<any>.aspx`, which Acronis says "may belong" here without confirmation.
 - [detections.md](../detections.md): [D-03](../detections.md#d-03-aspnet-machine-key-discovery-from-the-iis-worker-process-creation) (machine-key hunt), [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (`nms<digits>.txt` output files); the `rundll32 ...ps_7194d050.dat,PsRun` run is listed in D-02.
 
 ## Discrepancies and variants
@@ -88,3 +88,4 @@ _Low-confidence links that do not make the activity a member._
 
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): nms; Indicators of compromise
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (2026-12-10 and 2026-12-11)
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), IOC table as of 2026-12-16 (relay of researchers only)

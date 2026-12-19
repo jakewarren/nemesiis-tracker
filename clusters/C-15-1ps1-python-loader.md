@@ -1,6 +1,6 @@
 # C-15: `1.ps1` loader (45.86.68[.]64)
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -54,7 +54,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): C-15 medium: 45.86.68[.]64, the `1.ps1` URL and the `1.ps1` hashes from Huntress (SHA-256 `802d0178…`) and Sophos (SHA-1 `2dcf95bc…`); the Python second stage (`e4df7b41…`), its build ID, Ethereum contract and ETH wallet (these four also carry `ALSO-LINKED: C-02 low`).
+- [indicators.md](../indicators.md): C-15 medium: 45.86.68[.]64, the `1.ps1` URL and the `1.ps1` hashes from Huntress (SHA-256 `802d0178…`) and Sophos (SHA-1 `2dcf95bc…`); the Python second stage (`e4df7b41…`), its build ID, Ethereum contract and ETH wallet (these four also carry `ALSO-LINKED: C-02 low`). Field Effect's relayed `EdgeComponentStaging` row (Blackpoint Cyber) is C-02 medium with `ALSO-LINKED: C-15 low`.
 - [detections.md](../detections.md): [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (decoded PowerShell downloads under `w3wp.exe`); [D-05](../detections.md#d-05-encoded-powershell-launches-an-embedded-python-from-edgecomponentstaging-etherhiding-backdoor) covers C-02's Python launch, which is not shown for this second stage.
 
 ## Discrepancies and variants
@@ -72,18 +72,18 @@ _Low-confidence links that do not make the activity a member._
 
 | Activity | Evidence | Confidence | Sources |
 | --- | --- | --- | --- |
-| The EtherHiding Python backdoor ([C-02](C-02-etherhiding-python-backdoor.md)) | `1.ps1`'s Python second stage carries an Ethereum contract and wallet; Huntress's C-02 backdoor is Python that reads its C2 from an Ethereum smart contract. Technique only: Huntress publishes no contract, hash or delivery URL | low | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) |
+| The EtherHiding Python backdoor ([C-02](C-02-etherhiding-python-backdoor.md)) | `1.ps1`'s Python second stage carries an Ethereum contract and wallet; Huntress's C-02 backdoor is Python that reads its C2 from an Ethereum smart contract. Huntress publishes no contract, hash or delivery URL. Field Effect (Update 10) relays Blackpoint Cyber: `1.ps1` delivered XMRig and a Python backdoor staged in `EdgeComponentStaging`, with Edge-update-themed persistence, which are Huntress's C-02 folder name and persistence theme. Unique-artifact overlap, but second-hand from an unprocessed report with nothing to compare by hash; low until Blackpoint's report is processed | low | [Sophos](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), [Huntress](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet), [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748) (via Blackpoint Cyber) |
 
 Links made only through the `NEMESIIS-END` output wrapper are not recorded: Acronis calls it a public exploit marker, shared by every user of the exploit, so it is not an articulable overlap with one specific cluster.
 
 ## Open questions and intelligence gaps
 
-- **What `1.ps1` does:** it ran in memory and Field Effect has not recovered it; Huntress and Sophos list hashes without a description. Sophos's note says it fetches a Python second stage, whose contract and wallet roles are not stated.
+- **What `1.ps1` does:** it ran in memory and Field Effect has not recovered it; Huntress and Sophos list hashes without a description. Sophos's note says it fetches a Python second stage, whose contract and wallet roles are not stated. Blackpoint Cyber, relayed by Field Effect, says it delivered XMRig and the Python backdoor into `EdgeComponentStaging`; Blackpoint's report has not been processed, and no miner hash, pool or wallet from it is in the tracker.
 - **Scale:** "multiple organizations" is the only count.
 
 ## Sources
 
-- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 6 (2026-12-10), Payload delivery, IOC table
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 6 (2026-12-10), Update 10 (2026-12-14, relaying [Blackpoint Cyber](https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/), not processed), Payload delivery, IOC table
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), [IOC CSV](https://github.com/sophoslabs/IoCs/blob/90fa8b34351881764ed3fe5c3557f3a609efd8da/NemesIIS_IOCs_Dec2026.csv) (commits of 2026-12-10 and 2026-12-11)
 - [Huntress IOC CSV](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) ([commit 7883a51 and later](https://github.com/huntresslabs/threat-intel/tree/main/2026/2026-12)) for the `1.ps1` hash
 - [Acronis TRU: NemesIIS, 48 hours in](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10), for the marker's origin
