@@ -45,6 +45,8 @@
 | C-15 | 8 |
 | C-16 | 8 |
 | C-17 | 28 |
+| C-18 | 11 |
+| C-19 | 23 |
 
 ## Bulk lists
 
@@ -779,7 +781,7 @@ type: domain · ⚠ Do not block
 
 ### `ftp[.]jiancai008[.]com`
 
-type: domain
+type: domain · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload_host; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): listed with the worm's distribution infrastructure; no path or protocol given.
 
@@ -810,13 +812,13 @@ type: domain · ⚠ Do not block
 
 ### `i[.]jiancai008[.]com`
 
-type: domain
+type: domain · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload_host; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): worm distribution host serving `/sys/iis.exe` (Field Effect gives the URL without a scheme).
 
 ### `i[.]zhzy999[.]net`
 
-type: domain
+type: domain · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload_host; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): worm distribution host serving `/sys/iis.exe` (Field Effect gives the URL without a scheme).
 
@@ -867,7 +869,7 @@ type: domain · ⚠ Do not block
 
 ### `x[.]trustx[.]cc`
 
-type: domain
+type: domain · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload_host, c2; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): worm distribution host serving `/sys/iis.exe` and the infection-reporting endpoint `/iispost.php` (no scheme given).
 
@@ -1679,13 +1681,13 @@ type: sha256
 
 ### `08647765735ed01360a42d314b5e322ce38be7ae93f3c6031d26349f1f764856`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
 ### `0b197845e99680fea65f703410a63b44dfee66341ca3ee240127f6d6ce27c2dc`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -1834,7 +1836,7 @@ type: sha256 · ⚠ Do not block
 
 ### `768c0cdbdeb30c0a261eabee8286fc673a6852d18ac920bc77b0eba2c54e5075`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -1870,7 +1872,7 @@ type: sha256
 
 ### `8f5017d7ef7275b104eb17feb92a83b93ca3fb2288541e4489fa8e03211c12e7`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -1895,7 +1897,7 @@ type: sha256 · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (hig
 
 ### `9448ecdf33ee8eec45a7f9b77419d33fc26bede73a0e91202767f4968584e6dd`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -1934,13 +1936,13 @@ type: sha256 · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (med
 
 ### `9bbe13477917de0d3dcc1df205f8b0e02dc718c352535782ab0eff4e4cad5364`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
 ### `9e684735a1345c850383abfafd7856d76ae00b0cc115b54e0e6a712a39bc41ab`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -1989,7 +1991,7 @@ type: sha256
 
 ### `bc732ce1f66a627dc1f8c65e31e5bb032986694938a312171de3a1594af3246c`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -2031,7 +2033,7 @@ type: sha256 · clusters: [C-17](clusters/C-17-nms-japan-sweep-operator.md) (med
 
 ### `e6c868b117119c29beb7d369093f8ee9690efacba12a8f666cdc139ca757ef9c`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -2056,7 +2058,7 @@ type: sha256
 
 ### `f55da5a1644f748d0fe6b7ee101a81df3f6c061a6e45d887a31f0a33b3b2cb79`
 
-type: sha256
+type: sha256 · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): one of ten SHA-256 hashes of the fileless loader operator's tooling; the table does not say which file each is.
 
@@ -2323,7 +2325,7 @@ type: sha1 · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (medium)
 
 ### `9f958b7bc46e3f8cbf64a56523d261524f4f1d6e`
 
-type: sha1
+type: sha1 · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): SHA-1 of `iis.exe` (Field Effect spells it in upper case).
 
@@ -2437,7 +2439,7 @@ type: sha1
 
 ### `dc7354f29d4c16dd1311f0fe6cca734d297c321b`
 
-type: sha1
+type: sha1 · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): SHA-1 of `sihosts.exe` (Field Effect spells it in upper case).
 
@@ -2790,7 +2792,7 @@ type: file_path · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 
 ### `C:\Windows\Temp\cs_sync.exe`
 
-type: file_path
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): tool of the fileless loader operator.
 
@@ -2834,7 +2836,7 @@ type: file_path · clusters: [C-11](clusters/C-11-nms-cloud-credential-collector
 
 ### `C:\Windows\Temp\recon2.bat`
 
-type: file_path
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): reconnaissance script of the fileless loader operator.
 
@@ -2854,25 +2856,25 @@ type: file_path · clusters: [C-05](clusters/C-05-tdgate-rust-tunnel-miner.md) (
 
 ### `C:\Windows\Temp\zc<any>.txt`
 
-type: file_path · ⚠ pattern, not a literal value
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium) · ⚠ pattern, not a literal value
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: staging_path; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): output files of the fileless loader operator (Field Effect: `zc*.txt`).
 
 ### `C:\Windows\Temp\zcj_sam.hiv`
 
-type: file_path
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: staging_path; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): file whose name is consistent with a copy of the SAM registry hive.
 
 ### `C:\Windows\Temp\zcj_sys.hiv`
 
-type: file_path
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: staging_path; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): file whose name is consistent with a copy of the SYSTEM registry hive.
 
 ### `C:\Windows\Temp\zcs.exe`
 
-type: file_path
+type: file_path · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: tool; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): tool of the fileless loader operator.
 
@@ -3132,7 +3134,7 @@ type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 
 type: file_name · ⚠ Do not block
 
-- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: staging_path; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): working file beside the worm binary holding per-target evaluation results. Generic name.
+- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: staging_path; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): working file beside the worm binary holding per-target evaluation results. Generic name. Part of the Autohunt worm (C-18); generic, so untagged.
 
 ### `config_oegzvp.tmp`
 
@@ -3158,7 +3160,7 @@ type: file_name
 
 type: file_name · ⚠ Do not block
 
-- [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: loader; relayed, confidence low; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): worm loader file name. Generic name.
+- [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: loader; relayed, confidence low; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): worm loader file name. Generic name. Part of the Autohunt worm (C-18); generic, so untagged.
 
 ### `egress_test.txt`
 
@@ -3203,7 +3205,7 @@ type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (hi
 
 type: file_name · ⚠ Do not block
 
-- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): worm binary served as `/sys/iis.exe` from the distribution hosts; Field Effect notes no IIS component has this name. Left low and not blockable because the short name is plausible for third-party software (our note).
+- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): worm binary served as `/sys/iis.exe` from the distribution hosts; Field Effect notes no IIS component has this name. Left low and not blockable because the short name is plausible for third-party software (our note). Part of the Autohunt worm (C-18); generic, so untagged.
 
 ### `iis2.exe`
 
@@ -3221,13 +3223,13 @@ type: file_name
 
 ### `iisadmin.exe`
 
-type: file_name
+type: file_name · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: loader; relayed, confidence medium; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): worm loader file name; not a Windows binary (the IIS Admin service name is `IISADMIN`, our note).
 
 ### `iisadmin.exe.exe`
 
-type: file_name
+type: file_name · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: loader; relayed, confidence medium; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): worm loader file name; the doubled extension matches no legitimate Windows component.
 
@@ -3256,7 +3258,7 @@ type: file_name · ⚠ Do not block
 
 type: file_name · ⚠ Do not block
 
-- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: staging_path; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): working file beside the worm binary holding downloaded IP allocations. Generic name.
+- [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: staging_path; relayed, confidence low; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): working file beside the worm binary holding downloaded IP allocations. Generic name. Part of the Autohunt worm (C-18); generic, so untagged.
 
 ### `jer1.exe`
 
@@ -3357,7 +3359,7 @@ type: file_name · ⚠ Do not block
 
 ### `sihosts.exe`
 
-type: file_name
+type: file_name · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via ESET)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-15; report date 2026-12-16; roles: payload; relayed, confidence medium; Field Effect relays ESET (Update 11 and IOC table; ESET's X post of 2026-12-14): process name of NemesIIS Autohunt, a self-spreading worm that picks a random country, downloads its address ranges from IPdeny and scans random /16 networks on ports 80 and 443; one letter off the Windows binary `sihost.exe`.
 
@@ -3396,7 +3398,8 @@ type: file_name
 type: file_name · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md) (high)
 
 - [Acronis](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/); first reported 2026-12-10; report date 2026-12-10; roles: payload; first-hand, confidence medium; Acronis (endpoint telemetry; IOC table): the WinWatchdog implant fetched from `/dl/v8agent.exe` and saved as `C:\ProgramData\winsvc.exe`.
-- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: payload; first-hand, confidence medium; Field Effect (victim telemetry, Variant E): name of the payload on the download host, saved as `C:\ProgramData\winsvc.exe`; Field Effect does not describe it. Blackpoint Cyber (relayed in Update 10) identifies the file as FleetAgent V8, a Go remote access trojan connecting over WebSocket to `wss://179.43.175[.]22[.]nip[.]io/agent`.
+- [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-10; report date 2026-12-16; roles: payload; first-hand, confidence medium; Field Effect (victim telemetry, Variant E): name of the payload on the download host, saved as `C:\ProgramData\winsvc.exe`; Field Effect does not analyse it itself (its relay of Blackpoint Cyber's identification is a separate row).
+- [Field Effect (via Blackpoint Cyber)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: payload; relayed, confidence medium; Field Effect relays Blackpoint Cyber (Update 10 and IOC table): Blackpoint identifies `v8agent.exe`, which the Variant E script saves as `winsvc.exe`, as FleetAgent V8, a Go remote access trojan that connects over WebSocket to `wss://179.43.175[.]22[.]nip[.]io/agent`. Blackpoint's report is not processed.
 
 ### `w<any>.aspx`
 
@@ -3452,7 +3455,7 @@ type: scheduled_task · clusters: [C-02](clusters/C-02-etherhiding-python-backdo
 
 ### `SysSh2`
 
-type: scheduled_task
+type: scheduled_task · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: persistence; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): scheduled task of the fileless loader operator.
 
@@ -3471,13 +3474,13 @@ type: scheduled_task · clusters: [C-10](clusters/C-10-winwatchdog-edr-killer.md
 
 ### `WinDefUpd`
 
-type: scheduled_task
+type: scheduled_task · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: persistence; relayed, confidence medium; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): SYSTEM scheduled task the worm creates to run every 30 minutes; it re-runs the download step, so removing the payload without the task lets it return.
 
 ### `WinDefUpdBoot`
 
-type: scheduled_task
+type: scheduled_task · clusters: [C-18](clusters/C-18-autohunt-worm.md) (medium)
 
 - [Field Effect (via Microsoft)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: persistence; relayed, confidence medium; Field Effect relays Microsoft (IOC table, Update 12; Microsoft's updated worm analysis): SYSTEM scheduled task the worm creates to run at logon; it re-runs the download step.
 
@@ -3599,7 +3602,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 ### `X-Args`
 
-type: http_header
+type: http_header · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers.
 
@@ -3640,7 +3643,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 type: http_header
 
 - [Field Effect](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; first-hand, confidence medium; Field Effect (honeypot sensors, which cannot be exploited, so nothing ran; Update 10): request header whose contents an exploit payload runs as a command; in the requests observed (from 107.172.10[.]154) it would return `NMS-` followed by the computer name, user name and processor architecture. Field Effect also cites SANS ISC on an `X-Cmd` header, and lists it among SOCRadar's fileless-loader headers (relayed row).
-- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): command header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers.
+- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): command header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Part of the zc fileless loader (C-19); generic, so untagged.
 - [Lupovis](https://www.lupovis.io/blog/nemesiis-japan-operator-934-servers-three-confirmed); first reported 2026-12-17; report date 2026-12-17; roles: other; first-hand, confidence medium; Lupovis (the operator's own server data: tool logs, saved requests and the indicator list; Lupovis does not say how it obtained it): later name of the command request header; in 11 of 400 sampled requests.
 - [ReversingLabs](https://www.reversinglabs.com/blog/threat-researchers-notebook-what-24000-compiled-exploitation-dlls-reveal-about-nemesiis-attacks); first reported 2026-12-18; report date 2026-12-18; roles: other; first-hand, confidence medium; ReversingLabs (sample analysis: compiled exploitation DLLs in its file repository, compiled 2026-12-09 to 2026-12-17; victims are not identified, and ReversingLabs says some may come from researchers or honeypots): command header referenced 1,743 times in the corpus, against 4,010 for `X-C`. Not in default IIS logs.
 
@@ -3660,7 +3663,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 type: http_header · ⚠ Do not block
 
-- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note).
+- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note). Part of the zc fileless loader (C-19); generic, so untagged.
 
 ### `X-Eixfyy`
 
@@ -3682,7 +3685,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medium
 
 ### `X-Exe`
 
-type: http_header
+type: http_header · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers.
 
@@ -3714,7 +3717,7 @@ type: http_header · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (high)
 
 type: http_header · ⚠ Do not block
 
-- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note).
+- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note). Part of the zc fileless loader (C-19); generic, so untagged.
 
 ### `X-Marker`
 
@@ -3789,7 +3792,7 @@ type: http_header
 
 ### `X-Op`
 
-type: http_header
+type: http_header · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-14; report date 2026-12-16; roles: other; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers.
 
@@ -3821,7 +3824,7 @@ type: http_header · ⚠ Do not block
 
 type: http_header · ⚠ Do not block
 
-- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note).
+- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Field Effect relays SOCRadar (Post-compromise activity and IOC table): control header of a fileless .NET loader that one operator planted inside `w3wp.exe` on hundreds of IIS servers and controlled through request headers. Short name that may occur in legitimate traffic, so not blockable (our note). Part of the zc fileless loader (C-19); generic, so untagged.
 
 ### `X-UMKBSZ`
 
@@ -3990,7 +3993,7 @@ type: dotnet_module · clusters: [C-01](clusters/C-01-sorry-loader-kit.md) (medi
 
 ### `zc<digits>`
 
-type: service_name · ⚠ pattern, not a literal value
+type: service_name · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium) · ⚠ pattern, not a literal value
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: persistence; relayed, confidence medium; Field Effect relays SOCRadar (Post-compromise activity and IOC table): services named `zc` followed by 14 or more digits.
 
@@ -4243,11 +4246,11 @@ type: other · clusters: [C-09](clusters/C-09-cobalt-strike-swagger-beacon.md) (
 
 type: other · ⚠ Do not block
 
-- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Request path. Field Effect relays SOCRadar (Post-compromise activity and IOC table): request path used by the fileless loader operator. Generic path.
+- [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence low; Request path. Field Effect relays SOCRadar (Post-compromise activity and IOC table): request path used by the fileless loader operator. Generic path. Part of the zc fileless loader (C-19); generic, so untagged.
 
 ### `/cache_y3rso1.aspx`
 
-type: other
+type: other · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: other; relayed, confidence medium; Request path. Field Effect relays SOCRadar (Post-compromise activity and IOC table): request path used by the fileless loader operator.
 
@@ -4491,7 +4494,7 @@ type: other · clusters: [C-15](clusters/C-15-1ps1-python-loader.md) (medium)
 
 ### `hwmjob`
 
-type: other
+type: other · clusters: [C-19](clusters/C-19-zc-fileless-loader.md) (medium)
 
 - [Field Effect (via SOCRadar)](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748); first reported 2026-12-16; report date 2026-12-16; roles: persistence; relayed, confidence medium; SQL Server Agent job name. Field Effect relays SOCRadar (Post-compromise activity and IOC table): persistence of the fileless loader operator.
 
