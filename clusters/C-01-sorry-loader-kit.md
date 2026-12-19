@@ -42,6 +42,7 @@ _How each source names this activity._
 | r3nzsec (relayed by Lupovis) | "the public case" in Lupovis's words: Sorry ransomware, with `FileEncryptor20` seen by r3nzsec's Defender; r3nzsec's own label not reported | [r3nzsec's thread](https://x.com/r3nzsec/status/2131655180169195906) (not processed) |
 
 "Loader" means a different stage for each vendor: Huntress's loader is `project.xml` (the MSBuild inline task), Unit 42's is `single_any` (the in-memory .NET module downloaded as `data.js`), and Lupovis's is the injected VB in the exploit request.
+| ReversingLabs | "the 'Sorry' ransomware deployer" and "the Sorry ransomware chain" for compiled DLLs carrying this kit's delivery code (Possibly related only) | [ReversingLabs](https://www.reversinglabs.com/blog/threat-researchers-notebook-what-24000-compiled-exploitation-dlls-reveal-about-nemesiis-attacks) |
 
 ## Timeline (UTC)
 
@@ -104,9 +105,10 @@ Lupovis notes that in both pairs (198.211.104[.]54 with 168.144.137[.]247, and 1
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): 62 distinct values carry C-01, graded per row by what a match on that value ties to the cluster.
+- [indicators.md](../indicators.md): 63 distinct values carry C-01, graded per row by what a match on that value ties to the cluster.
   - 27 are high: the values that carry the shared contact or servers, or come only from the activity they tie. These are the Huntress sample's hashes, AES key and IV; the qTox ID; 198.211.104[.]54; Unit 42's exploit source 168.144.137[.]247; the `data.js` URL; the ransom-note hash; and the per-run header names of Unit 42's runs and of Lupovis's 9 `data.js` runs.
   - 35 are medium: kit values (task, folder, staging and marker patterns, module, class and mutex names, `.sorry`), which tie a new activity by capability only. This includes the relayed `C:\ProgramData\DeviceHealth_<any>\project.xml`, and Field Effect's relays of Unit 42 and Sophos (Update 11 and IOC table): the folder, `project.xml`, `payload.dat`, `task.xml`, the marker file name, the task pattern, `.sorry`, `.tmpab` and `.tmpac`. Field Effect's relay adds no observation; it cites a separate Sophos ransomware report that has not been processed. Also medium are the values from Huntress incidents tied only by the kit (task `D4fa56c1087`; folder `9ed200e6d1`, which Huntress does not tie to an incident or to the sample) and the hello.png runs: 143.198.171[.]155, 64.225.113[.]131, hxxp://143.198.171[.]155/hello.png and their 4 header names.
+  - 1 is low: ReversingLabs' header name `X-UMKBSZ` from a compiled DLL (Possibly related).
 - Values reported by more than one source. Lupovis (via r3nzsec) very likely restates Unit 42's 2026-12-12 intrusion, so it never corroborates Unit 42:
   - 198.211.104[.]54: all four sources.
   - hxxp://198.211.104[.]54/data.js and 168.144.137[.]247: Unit 42, Lupovis and Lupovis (via r3nzsec).
@@ -122,6 +124,7 @@ Lupovis notes that in both pairs (198.211.104[.]54 with 168.144.137[.]247, and 1
   - [D-01](../detections.md#d-01-nemesiis-exploit-request-in-iis-or-proxy-logs): exploit request, now with this kit's request fingerprint: the 57-page sequence, the `Accept` header, the user-agent set and the payload-URL header.
   - [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) and [D-04](../detections.md#d-04-device-health-scheduled-task-runs-msbuild-as-system-then-stops-databases-sorry-loader): task or IIS worker starting MSBuild as SYSTEM, then service stops.
   - [D-06](../detections.md#d-06-generated-vb-source-and-compiled-poc-assembly-in-temporary-aspnet-files-yara): generated source. Huntress's rule 1 strings do not match this kit's VB; our reading, untested.
+  - [D-32](../detections.md#d-32-injected-code-in-the-class-names-of-compiled-app_web-dlls-yara-strings): ReversingLabs' rule for compiled DLLs that carry this kit's delivery code.
   - [D-07](../detections.md#d-07-sorry-loader-staging-files-and-encryption-artifacts): staging files, both staging-record paths, and encryption artifacts.
   - [D-09](../detections.md#d-09-sorry-encryptor-beacon-with-a-spoofed-google-host-header): beacon, derived and untested.
   - [D-13](../detections.md#d-13-product-and-waf-coverage-named-by-huntress): Huntress Ransomware Canaries.
@@ -159,7 +162,11 @@ _Where sources disagree or differ._
 
 _Low-confidence links that do not make the activity a member._
 
-None. Three other activities on r3nzsec's trap server share only a victim with this cluster, which is never an overlap. They are listed in [clusters/README.md](README.md#unclustered-activity): the GX bot implant and NemesIIS checker 154.201.91[.]13 (user agent `nemesiis-cve-2026-142748-c/1.0`), which Lupovis calls a different kit; the secret hunt from 85.155.14[.]17 at 2026-12-12T00:47Z; and r3nzsec's other indicators.
+| Activity | Evidence | Confidence | Sources |
+| --- | --- | --- | --- |
+| 150 compiled exploitation DLLs in ReversingLabs' file repository (compiled 2026-12-09 to 2026-12-17) whose injected code reads a payload URL from a six-letter `X-` request header (for example `X-UMKBSZ`), downloads it with `WebClient().DownloadData`, loads it with `Assembly.Load` and creates an instance of class `D`, which ReversingLabs calls the entry point of the Sorry deployer | Capability only: this kit's delivery code (Lupovis's decoded request has `CreateInstance("D")`). ReversingLabs publishes no payload URL, server, compile date or victim for these DLLs, and the design was public from 2026-12-12 (r3nzsec's diagram, relayed by Lupovis; Unit 42's update of 2026-12-12T22:48Z) and the code from 2026-12-13 (Lupovis), so the overlap is capped at low. Some DLLs may come from researchers or honeypots (ReversingLabs). A DLL compiled before 2026-12-12 or pointing at 198.211.104[.]54 would make its activity a member | low | [ReversingLabs](https://www.reversinglabs.com/blog/threat-researchers-notebook-what-24000-compiled-exploitation-dlls-reveal-about-nemesiis-attacks) |
+
+Three other activities on r3nzsec's trap server share only a victim with this cluster, which is never an overlap. They are listed in [clusters/README.md](README.md#unclustered-activity): the GX bot implant and NemesIIS checker 154.201.91[.]13 (user agent `nemesiis-cve-2026-142748-c/1.0`), which Lupovis calls a different kit; the secret hunt from 85.155.14[.]17 at 2026-12-12T00:47Z; and r3nzsec's other indicators.
 
 ## Open questions and intelligence gaps
 
@@ -185,3 +192,4 @@ None. Three other activities on r3nzsec's trap server share only a victim with t
 - [Lupovis: NemesIIS to Sorry ransomware: the loader hit our sensors six hours before the first public infection](https://www.lupovis.io/blog/nemesiis-sorry-ransomware-loader) (2026-12-13): sensor timeline, request anatomy, the 57 targets, the four servers (Figure 4, image-read, for the scan vantage), hunting guidance and indicators; relays r3nzsec's Exchange case
 - [r3nzsec's thread](https://x.com/r3nzsec/status/2131655180169195906) (2026-12-12), relayed by Lupovis; not processed
 - [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 11 (2026-12-15) and IOC table, relaying Unit 42 and a Sophos Sorry incident it does not link; Field Effect links [Sophos: NemesIIS leads to multiple strains of ransomware](https://www.sophos.com/en-us/blog/nemesiis-leads-to-multiple-strains-of-ransomware) for Weaxor (not processed)
+- [ReversingLabs: Threat Researcher’s Notebook: What 24,000 Compiled Exploitation DLLs Reveal About NemesIIS Attacks](https://www.reversinglabs.com/blog/threat-researchers-notebook-what-24000-compiled-exploitation-dlls-reveal-about-nemesiis-attacks) (2026-12-18), Key observations: 150 DLLs with this kit's delivery code (Possibly related only)
