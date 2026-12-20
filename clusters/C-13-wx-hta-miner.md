@@ -1,6 +1,6 @@
 # C-13: wx HTA miner (2.57.122[.]129)
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -52,7 +52,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): C-13 medium: 2.57.122[.]129, the `inst<digits>.hta` URL, `C:\ProgramData\b\wx.exe`, the `wx.exe` hash (a build of public XMRig) and the rig ID `nz-%COMPUTERNAME%`. Sophos's URLs on the address are in [indicators-bulk.csv](../indicators-bulk.csv).
+- [indicators.md](../indicators.md): C-13 medium: 2.57.122[.]129, the `inst<digits>.hta` URL, `C:\ProgramData\b\wx.exe`, the `wx.exe` hash (a build of public XMRig) and the rig ID `nz-%COMPUTERNAME%`. Sophos's URLs on the address are in [indicators-bulk.csv](../indicators-bulk.csv). Field Effect's IOC table relays 2.57.122[.]129 as "cryptomining infrastructure reported by researchers" (C-13 medium).
 - [detections.md](../detections.md): no entry specific to this cluster; the `mshta` child of the exploit falls under [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (unexpected children of `w3wp.exe`).
 
 ## Discrepancies and variants
@@ -79,3 +79,4 @@ None.
 
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): Miners competing for the same servers; Indicators of compromise
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), IOC CSV (bulk list)
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), IOC table as of 2026-12-16 (relay of researchers only)

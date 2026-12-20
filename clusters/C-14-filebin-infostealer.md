@@ -1,6 +1,6 @@
 # C-14: Filebin infostealer (`nemesiis2026`)
 
-**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-14
+**Cluster confidence:** medium · **CVE:** CVE-2026-142748 · **Last updated:** 2026-12-19
 
 ## Bottom line
 
@@ -57,7 +57,7 @@ _Defanged indicators only._
 
 ## Indicators and detections
 
-- [indicators.md](../indicators.md): C-14 medium: the Filebin folder and script URLs (Field Effect, Sophos, Acronis), `C:\Windows\Temp\hdbnljaf<any>` (Field Effect) and Acronis's infostealer values (144.31.6[.]10:7444, the `p.ps1` hash, build ID, working, persistence and archive paths, Run value and received-file name); also `C:\Windows\Temp\p.ps1`. Generic and untagged: filebin[.]net and `curl/8.5.0`.
+- [indicators.md](../indicators.md): C-14 medium: the Filebin folder and script URLs (Field Effect, Sophos, Acronis), `C:\Windows\Temp\hdbnljaf<any>` (Field Effect) and Acronis's infostealer values (144.31.6[.]10:7444, the `p.ps1` hash, build ID, working, persistence and archive paths, Run value and received-file name); also `C:\Windows\Temp\p.ps1`. Field Effect's IOC table relays 144.31.6[.]10:7444 and the Run value `suFvKXWtWck` from researchers (C-14 medium, very likely Acronis's values). Generic and untagged: filebin[.]net and `curl/8.5.0`.
 - [detections.md](../detections.md): [D-02](../detections.md#d-02-iis-worker-starts-compiler-pairs-exploit-checks-and-discovery-commands) (unexpected children of `w3wp.exe`, including PowerShell downloads). Field Effect also advises alerting on unexpected requests from IIS servers to filebin[.]net.
 
 ## Discrepancies and variants
@@ -85,5 +85,5 @@ None. Links made only through the `NEMESIIS-END` output wrapper are not recorded
 ## Sources
 
 - [Acronis TRU: NemesIIS, 48 hours in: Who is exploiting CVE-2026-142748 and what do they want?](https://www.acronis.com/en/tru/posts/nemesiis-48-hours-in-who-is-exploiting-cve-2026-142748-and-what-they-want/) (2026-12-10): An infostealer pointed at servers; Indicators of compromise
-- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 6 (2026-12-10), Payload delivery, IOC table
+- [Field Effect: Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748), Update 6 (2026-12-10), Payload delivery, IOC table (as of 2026-12-16)
 - [Sophos: NemesIIS (CVE-2026-142748) exploitation targets ASP.NET machine keys](https://www.sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys), [IOC CSV](https://github.com/sophoslabs/IoCs/blob/90fa8b34351881764ed3fe5c3557f3a609efd8da/NemesIIS_IOCs_Dec2026.csv) (commit of 2026-12-10)
